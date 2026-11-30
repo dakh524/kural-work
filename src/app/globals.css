@@ -46,7 +46,18 @@ html[lang="hi"] h1, html[lang="hi"] h2, html[lang="hi"] h3 {
 }
 
 @media print {
+  html,
   body {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
     background: #FFFFFF !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
   }
 }

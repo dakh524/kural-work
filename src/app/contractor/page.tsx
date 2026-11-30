@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { AppLayout } from '@/components/AppLayout';
+import { PageSkeleton } from '@/components/PageSkeleton';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { translations } from '@/lib/i18n/translations';
 import { useAuth } from '@/components/AuthProvider';
@@ -284,19 +285,6 @@ export default function ContractorPortalPage() {
     }
   };
 
-  if (loading || authLoading) {
-    return (
-      <div className="min-h-screen bg-[#FBFDFB] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#05603A]"></div>
-          <span className="text-xs font-bold text-gray-500">
-            {language === 'ta' ? 'விவரங்கள் ஏற்றப்படுகின்றன...' : language === 'hi' ? 'डेटा लोड हो रहा है...' : 'Loading Contractor Portal...'}
-          </span>
-        </div>
-      </div>
-    );
-  }
-
   // Dynamic calculations
   const approvedRequests = requests.filter((r) => r.status === 'approved');
   const pendingRequestsCount = requests.filter((r) => r.status === 'pending').length;
@@ -315,6 +303,10 @@ export default function ContractorPortalPage() {
 
   return (
     <AppLayout onResetDemo={isDemoMode ? handleResetDemo : undefined}>
+      {loading || authLoading ? (
+        <PageSkeleton maxWidth="max-w-7xl" />
+      ) : (
+        <>
       {toastMessage && (
         <div className="fixed top-24 right-4 z-50 bg-[#05603A] text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold animate-in slide-in-from-top-2 border border-emerald-400">
           {toastMessage}
@@ -1064,6 +1056,8 @@ export default function ContractorPortalPage() {
         </div>
       )}
 
+        </>
+      )}
     </AppLayout>
   );
 }

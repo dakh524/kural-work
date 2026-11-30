@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { LanguageProvider } from '@/lib/i18n/LanguageContext';
 import { AuthProvider } from '@/components/AuthProvider';
+import { LayoutStateProvider } from '@/components/LayoutStateProvider';
 
 export const metadata: Metadata = {
   title: 'KURAL WORK — Every Voice Counts. Every Rupee Matters.',
@@ -25,10 +26,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full overflow-hidden">
-      <body className="h-full m-0 p-0 overflow-hidden bg-kural-cream text-kural-text antialiased selection:bg-emerald-200 selection:text-emerald-950">
+    <html lang="en" className="h-full overflow-hidden print:h-auto print:overflow-visible">
+      <body className="h-full m-0 p-0 overflow-hidden print:h-auto print:overflow-visible bg-kural-cream text-kural-text antialiased selection:bg-emerald-200 selection:text-emerald-950">
         <AuthProvider>
-          <LanguageProvider>{children}</LanguageProvider>
+          <LanguageProvider>
+            <LayoutStateProvider>{children}</LayoutStateProvider>
+          </LanguageProvider>
         </AuthProvider>
       </body>
     </html>

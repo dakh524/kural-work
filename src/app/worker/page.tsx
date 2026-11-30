@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { AppLayout } from '@/components/AppLayout';
+import { PageSkeleton } from '@/components/PageSkeleton';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { translations } from '@/lib/i18n/translations';
 import { useAuth } from '@/components/AuthProvider';
@@ -198,19 +199,6 @@ export default function WorkerPortalPage() {
     }, 1200);
   };
 
-  if (loading || authLoading) {
-    return (
-      <div className="min-h-screen bg-[#FBFDFB] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#05603A]"></div>
-          <span className="text-xs font-bold text-gray-500">
-            {language === 'ta' ? 'விவரங்கள் ஏற்றப்படுகின்றன...' : language === 'hi' ? 'डेटा लोड हो रहा है...' : 'Loading Worker Portal...'}
-          </span>
-        </div>
-      </div>
-    );
-  }
-
   const workerSummary = data?.workerSummary || {
     gross_earnings_paise: 0,
     total_advances_paise: 0,
@@ -239,6 +227,10 @@ export default function WorkerPortalPage() {
 
   return (
     <AppLayout onResetDemo={isDemoMode ? fetchSummary : undefined}>
+      {loading || authLoading ? (
+        <PageSkeleton maxWidth="max-w-6xl" />
+      ) : (
+        <>
       {toastMessage && (
         <div className="fixed top-24 right-4 z-50 bg-[#05603A] text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold animate-in slide-in-from-top-2 border border-emerald-400">
           {toastMessage}
@@ -1022,6 +1014,8 @@ export default function WorkerPortalPage() {
           fetchSummary();
         }}
       />
+        </>
+      )}
     </AppLayout>
   );
 }

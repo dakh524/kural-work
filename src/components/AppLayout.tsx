@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { useAuth } from './AuthProvider';
+import { useLayoutState } from './LayoutStateProvider';
 import { VoiceAssistantModal } from './VoiceAssistantModal';
 import {
   Home,
@@ -77,14 +78,12 @@ export function AppLayout({ children, onResetDemo }: AppLayoutProps) {
       ? 'contractor'
       : authRole;
 
-  // Expanded by default on large desktop screens
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const { isCollapsed, hasInteractedCollapse, toggleCollapse, fontSize, adjustFontSize } = useLayoutState();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isVoiceOpen, setIsVoiceOpen] = useState(false);
-  const [fontSize, setFontSize] = useState<'sm' | 'base' | 'lg'>('base');
   const [userName, setUserName] = useState<string>('');
 
-  // Load auth role and sidebar preference from localStorage
+  // Load auth role from storage / auth context
   useEffect(() => {
     try {
       const savedRole = (auth.role !== 'guest' ? auth.role : localStorage.getItem('kural_auth_role')) as AuthRole | null;
@@ -98,11 +97,6 @@ export function AppLayout({ children, onResetDemo }: AppLayoutProps) {
         setAuthRole(defaultRole);
       } else {
         setAuthRole('none');
-      }
-
-      const saved = localStorage.getItem('kural_sidebar_collapsed');
-      if (saved !== null) {
-        setIsCollapsed(saved === 'true');
       }
     } catch (e) {}
   }, [pathname, auth.role, auth.userName]);
@@ -126,17 +120,6 @@ export function AppLayout({ children, onResetDemo }: AppLayoutProps) {
       await auth.logout();
     } catch (e) {}
     router.push('/');
-  };
-
-  // Save sidebar preference on toggle
-  const toggleCollapse = () => {
-    setIsCollapsed((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem('kural_sidebar_collapsed', String(next));
-      } catch (e) {}
-      return next;
-    });
   };
 
   // Unified hamburger toggle: Desktop toggles collapse/expand; Mobile toggles drawer
@@ -163,16 +146,6 @@ export function AppLayout({ children, onResetDemo }: AppLayoutProps) {
   useEffect(() => {
     setIsMobileOpen(false);
   }, [pathname]);
-
-  const adjustFontSize = (size: 'sm' | 'base' | 'lg') => {
-    setFontSize(size);
-    if (typeof document !== 'undefined') {
-      const root = document.documentElement;
-      if (size === 'sm') root.style.fontSize = '14px';
-      if (size === 'base') root.style.fontSize = '16px';
-      if (size === 'lg') root.style.fontSize = '18px';
-    }
-  };
 
   const handleAudioReadout = () => {
     if ('speechSynthesis' in window) {
@@ -258,12 +231,12 @@ export function AppLayout({ children, onResetDemo }: AppLayoutProps) {
   const isPublicHome = pathname === '/' && effectiveRole === 'none';
 
   return (
-    <div className="h-[100dvh] max-h-[100dvh] w-full flex flex-col overflow-hidden bg-[#F8FAF8] text-[#14281D] font-sans selection:bg-emerald-200 selection:text-emerald-950">
+    <div className="h-[100dvh] max-h-[100dvh] w-full flex flex-col overflow-hidden bg-[#F8FAF8] text-[#14281D] font-sans selection:bg-emerald-200 selection:text-emerald-950 print:h-auto print:max-h-none print:overflow-visible print:block print:bg-white">
       
       {/* =========================================================================
           1. TOP PERMANENTLY FIXED HEADER (EXACT 72px HEIGHT, NO SCROLL MOVEMENT)
           ========================================================================= */}
-      <header className="h-[72px] min-h-[72px] max-h-[72px] w-full bg-white border-b border-gray-200 shadow-xs z-40 shrink-0 flex flex-col justify-between select-none">
+      <header className="h-[72px] min-h-[72px] max-h-[72px] w-full bg-white border-b border-gray-200 shadow-xs z-40 shrink-0 flex flex-col justify-between select-none print:hidden">
         {/* National Saffron, White, Green Design Ribbon (4px) */}
         <div className="h-1 w-full flex shrink-0">
           <div className="flex-1 bg-[#FF9933]" />
@@ -312,18 +285,6 @@ export function AppLayout({ children, onResetDemo }: AppLayoutProps) {
                 />
               </div>
             </Link>
-
-            {/* Minimal Header Navigation: Home Only */}
-            {isPublicHome && (
-              <nav className="hidden sm:flex items-center gap-1 pl-4 border-l border-gray-200 text-xs font-semibold text-gray-600">
-                <a
-                  href="#hero"
-                  className="px-3 py-1.5 rounded-lg text-[#102B46] hover:bg-gray-100 transition-colors font-bold"
-                >
-                  {language === 'ta' ? 'முகப்பு (Home)' : language === 'hi' ? 'होम (Home)' : 'Home'}
-                </a>
-              </nav>
-            )}
           </div>
 
           {/* Right: Controls, Language, and Authentication Switcher */}
@@ -400,7 +361,11 @@ export function AppLayout({ children, onResetDemo }: AppLayoutProps) {
             )}
 
             {/* Unified Emerald Green Login Button */}
-            {effectiveRole === 'none' ? (
+            {auth.isLoading && pathname !== '/' ? (
+              <div className="flex items-center gap-2 pl-2 border-l border-gray-200">
+                <div className="h-8 w-24 rounded-full bg-gray-100 animate-pulse" />
+              </div>
+            ) : effectiveRole === 'none' ? (
               <div className="flex items-center gap-2 pl-2 border-l border-gray-200">
                 <Link
                   href="/sign-in"
@@ -473,7 +438,7 @@ export function AppLayout({ children, onResetDemo }: AppLayoutProps) {
       {/* =========================================================================
           2. APPLICATION BODY ROW (STATIONARY SIDEBAR + SCROLLABLE MAIN CONTENT)
           ========================================================================= */}
-      <div className="flex-1 flex min-w-0 min-h-0 overflow-hidden relative">
+      <div className="flex-1 flex min-w-0 min-h-0 overflow-hidden relative print:block print:overflow-visible print:h-auto">
 
         {/* ---------------------------------------------------------------------
             DESKTOP STATIONARY SIDEBAR
@@ -483,8 +448,9 @@ export function AppLayout({ children, onResetDemo }: AppLayoutProps) {
             --------------------------------------------------------------------- */}
         {!isPublicHome && (
           <aside
-            style={{ transitionDuration: '250ms' }}
-            className={`hidden lg:flex flex-col bg-[#0F2942] text-white border-r border-[#C5A059]/30 transition-all duration-[250ms] ease-in-out shrink-0 z-30 h-full overflow-hidden select-none ${
+            className={`hidden lg:flex flex-col bg-[#0F2942] text-white border-r border-[#C5A059]/30 ${
+              hasInteractedCollapse ? 'transition-all duration-[250ms] ease-in-out' : ''
+            } shrink-0 z-30 h-full overflow-hidden select-none print:hidden ${
               isCollapsed ? 'w-[72px] min-w-[72px] max-w-[72px]' : 'w-[248px] min-w-[248px] max-w-[248px]'
             }`}
           >
@@ -526,21 +492,7 @@ export function AppLayout({ children, onResetDemo }: AppLayoutProps) {
 
             {/* Conditional Navigation / Login Area */}
             <nav className="flex-1 py-3 px-2 space-y-1 overflow-y-auto overflow-x-hidden min-h-0">
-              {/* Always available Home link */}
-              <Link
-                href="/"
-                title={isCollapsed ? 'Home' : undefined}
-                className={`w-full overflow-hidden flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all group cursor-pointer ${
-                  pathname === '/'
-                    ? 'bg-white/15 text-white font-bold border-l-4 border-[#E6C687] shadow-inner'
-                    : 'text-gray-300 hover:bg-white/5 hover:text-white'
-                } ${isCollapsed ? 'justify-center px-0' : ''}`}
-              >
-                <Home className="w-5 h-5 shrink-0 text-[#E6C687]" />
-                {!isCollapsed && <span>{language === 'ta' ? 'முகப்பு (Home)' : 'Home'}</span>}
-              </Link>
-
-              {/* Full Main Menu Unlocked for Active Role */}
+              {/* Full Main Menu Unlocked for Active Role (No Home link in Worker/Contractor sidebars) */}
               {activeNavItems
                 .filter((item) => item.href !== '/')
                 .map((item) => {
@@ -598,10 +550,9 @@ export function AppLayout({ children, onResetDemo }: AppLayoutProps) {
             MAIN CONTENT AREA
             --------------------------------------------------------------------- */}
         <main
-          style={{ transitionDuration: '250ms' }}
-          className="flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden bg-[#F8FAF8] flex flex-col"
+          className="flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden bg-[#F8FAF8] flex flex-col print:overflow-visible print:h-auto print:bg-white"
         >
-          <div id="main-content" className="w-full flex flex-col flex-1 min-h-min">
+          <div id="main-content" className="w-full flex flex-col flex-1 min-h-min print:block">
             {children}
           </div>
         </main>
@@ -612,7 +563,7 @@ export function AppLayout({ children, onResetDemo }: AppLayoutProps) {
           3. MOBILE SLIDE-OUT NAVIGATION DRAWER (< lg)
           ========================================================================= */}
       {isMobileOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex" role="dialog" aria-modal="true">
+        <div className="lg:hidden fixed inset-0 z-50 flex print:hidden" role="dialog" aria-modal="true">
           <div
             className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity duration-[250ms]"
             onClick={() => setIsMobileOpen(false)}
@@ -642,17 +593,6 @@ export function AppLayout({ children, onResetDemo }: AppLayoutProps) {
             </div>
 
             <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto overflow-x-hidden min-h-0">
-              {isPublicHome && (
-                <Link
-                  href="/"
-                  onClick={() => setIsMobileOpen(false)}
-                  className="flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold text-gray-300 hover:bg-white/5 hover:text-white"
-                >
-                  <Home className="w-4 h-4 text-[#E6C687]" />
-                  <span>Home</span>
-                </Link>
-              )}
-
               {isPublicHome && (
                 <div className="py-2 border-y border-white/10 space-y-2 text-xs">
                   {/* Accessibility & Audio Controls in Mobile Drawer */}

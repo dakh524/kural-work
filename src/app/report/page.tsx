@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { AppLayout } from '@/components/AppLayout';
+import { PageSkeleton } from '@/components/PageSkeleton';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { useAuth } from '@/components/AuthProvider';
 import { formatRupees } from '@/lib/finance/calculator';
@@ -56,19 +57,11 @@ export default function WageReportPage() {
     window.print();
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[#FBFDFB] flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#05603A]"></div>
-      </div>
-    );
-  }
-
   const workerSummary = data?.workerSummary || {
-    gross_earnings_paise: 1200000,
-    total_advances_paise: 500000,
-    outstanding_wages_paise: 700000,
-    total_working_days: 15,
+    gross_earnings_paise: isDemoMode ? 1200000 : 0,
+    total_advances_paise: isDemoMode ? 500000 : 0,
+    outstanding_wages_paise: isDemoMode ? 700000 : 0,
+    total_working_days: isDemoMode ? 15 : 0,
   };
 
   const workerAttendance = data?.workerAttendance || [];
@@ -78,7 +71,10 @@ export default function WageReportPage() {
 
   return (
     <AppLayout>
-      <div className="max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
+      {loading ? (
+        <PageSkeleton maxWidth="max-w-4xl" />
+      ) : (
+      <div className="max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1 print:p-0 print:max-w-none print:space-y-4">
         {/* Top Control Bar */}
         <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 print:hidden">
           <div>
@@ -133,7 +129,7 @@ export default function WageReportPage() {
           </div>
 
           {/* Worker & Contractor Details */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-4 break-inside-avoid">
             <div className="p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-1">
               <span className="font-bold uppercase text-gray-500 text-[10px] block">
                 {language === 'ta' ? 'தொழிலாளர் விவரம்' : language === 'hi' ? 'श्रमिक विवरण' : 'Workforce Member'}
@@ -219,7 +215,7 @@ export default function WageReportPage() {
           </div>
 
           {/* Financial Totals */}
-          <div className="flex justify-end pt-2">
+          <div className="flex justify-end pt-2 break-inside-avoid">
             <div className="w-full sm:w-80 space-y-2 bg-gray-50 p-5 rounded-xl border border-gray-200 text-xs">
               <div className="flex justify-between text-gray-600">
                 <span>{repT.daysWorked || 'Total Mandays Worked'}:</span>
@@ -241,7 +237,7 @@ export default function WageReportPage() {
           </div>
 
           {/* Signatures */}
-          <div className="pt-6 border-t border-gray-200 flex justify-between items-end text-xs text-gray-500">
+          <div className="pt-6 border-t border-gray-200 flex justify-between items-end text-xs text-gray-500 break-inside-avoid">
             <div>
               <div className="w-32 h-8 border-b border-dashed border-gray-400 mb-1" />
               <span className="font-bold text-gray-800 block">
@@ -264,6 +260,7 @@ export default function WageReportPage() {
           </div>
         </div>
       </div>
+      )}
     </AppLayout>
   );
 }

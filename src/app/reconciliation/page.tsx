@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { AppLayout } from '@/components/AppLayout';
+import { PageSkeleton } from '@/components/PageSkeleton';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { translations } from '@/lib/i18n/translations';
 import { useAuth } from '@/components/AuthProvider';
@@ -193,19 +194,14 @@ export default function ReconciliationPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[#FBFDFB] flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#05603A]"></div>
-      </div>
-    );
-  }
-
   const reconciliation = data?.reconciliation;
   const isSettled = reconciliation?.status === 'settled';
 
   return (
     <AppLayout onResetDemo={isDemoMode ? fetchSummary : undefined}>
+      {loading ? (
+        <PageSkeleton maxWidth="max-w-4xl" />
+      ) : (
       <div className="max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
 
         {/* HEADER */}
@@ -432,6 +428,7 @@ export default function ReconciliationPage() {
           </div>
         </div>
       </div>
+      )}
     </AppLayout>
   );
 }
