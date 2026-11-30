@@ -26,7 +26,8 @@ import {
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { useAuth } from './AuthProvider';
 import { SpeechRecognitionService } from '@/lib/voice/SpeechRecognitionService';
-import { ParsedVoiceResult, SingleParsedAction } from '@/lib/voice/intentParser';
+import { ParsedVoiceResult, SingleParsedAction, parseVoiceIntent } from '@/lib/voice/intentParser';
+import { playTone, speakVoiceReply, stopVoiceReply } from '@/lib/voice/audioFeedback';
 import { formatRupees } from '@/lib/finance/calculator';
 
 interface ChatMessage {
@@ -80,6 +81,8 @@ export function ContractorAssistantPanel({ onRefreshDashboard }: ContractorAssis
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [micVolume, setMicVolume] = useState(0);
   const [activeSpeechProvider, setActiveSpeechProvider] = useState('Sarvam AI & Groq');
+  const [autoSpeak, setAutoSpeak] = useState(true);
+  const [isAssistantSpeaking, setIsAssistantSpeaking] = useState(false);
 
   const speechServiceRef = useRef<SpeechRecognitionService | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -89,6 +92,7 @@ export function ContractorAssistantPanel({ onRefreshDashboard }: ContractorAssis
     speechServiceRef.current = new SpeechRecognitionService();
     return () => {
       speechServiceRef.current?.cleanup();
+      stopVoiceReply();
     };
   }, []);
 
@@ -101,6 +105,8 @@ export function ContractorAssistantPanel({ onRefreshDashboard }: ContractorAssis
   // START RECORDING
   const handleStartRecording = async () => {
     if (!speechServiceRef.current) return;
+    stopVoiceReply();
+    setIsAssistantSpeaking(false);
     setIsRecording(true);
     setRecordingSeconds(0);
 
@@ -113,8 +119,10 @@ export function ContractorAssistantPanel({ onRefreshDashboard }: ContractorAssis
       await speechServiceRef.current.startRecording({
         onVolume: (vol) => setMicVolume(vol),
       });
+      playTone('start');
     } catch (e) {
       console.error('Mic start error:', e);
+      playTone('error');
       setIsRecording(false);
       if (timerRef.current) clearInterval(timerRef.current);
     }
@@ -128,6 +136,7 @@ export function ContractorAssistantPanel({ onRefreshDashboard }: ContractorAssis
     }
 
     if (!speechServiceRef.current) return;
+    playTone('stop');
     setIsRecording(false);
     setIsProcessing(true);
 
@@ -138,6 +147,7 @@ export function ContractorAssistantPanel({ onRefreshDashboard }: ContractorAssis
       setActiveSpeechProvider(result.provider);
       await handleProcessCommand(result.transcript, 'voice');
     } else {
+      playTone('error');
       setIsProcessing(false);
       addAssistantMessage(result.error || 'Could not understand speech. Please try speaking again or type your command.');
     }
@@ -160,6 +170,7 @@ export function ContractorAssistantPanel({ onRefreshDashboard }: ContractorAssis
       },
     ]);
 
+    let parsed: ParsedVoiceResult | null = null;
     try {
       const res = await fetch('/api/ai/intent', {
         method: 'POST',
@@ -172,38 +183,52 @@ export function ContractorAssistantPanel({ onRefreshDashboard }: ContractorAssis
       });
 
       const json = await res.json();
-      setIsProcessing(false);
-
       if (json.success && json.result) {
-        const parsed: ParsedVoiceResult = json.result;
-
-        // Formulate assistant message with action confirmation cards
-        const asstMsgId = `asst_${Date.now()}`;
-        const replyText =
-          language === 'ta'
-            ? parsed.readBackText.ta
-            : language === 'hi'
-            ? parsed.readBackText.hi
-            : parsed.readBackText.en;
-
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: asstMsgId,
-            sender: 'assistant',
-            text: replyText,
-            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            actions: parsed.actions,
-            requiresConfirmation: parsed.requiresConfirmation,
-            status: parsed.requiresConfirmation ? 'pending_confirmation' : 'executed',
-          },
-        ]);
-      } else {
-        addAssistantMessage('Could not parse command. You can say: "Mark Ravi present today" or "Ravi advance 500".');
+        parsed = json.result as ParsedVoiceResult;
       }
     } catch (e: any) {
-      setIsProcessing(false);
-      addAssistantMessage('Error processing request: ' + e.message);
+      console.warn('Contractor Intent API unavailable, falling back to local parser:', e);
+    }
+
+    if (!parsed) {
+      parsed = parseVoiceIntent(commandText);
+    }
+
+    setIsProcessing(false);
+
+    if (parsed) {
+      const asstMsgId = `asst_${Date.now()}`;
+      const replyText =
+        language === 'ta'
+          ? parsed.readBackText.ta
+          : language === 'hi'
+          ? parsed.readBackText.hi
+          : parsed.readBackText.en;
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: asstMsgId,
+          sender: 'assistant',
+          text: replyText,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          actions: parsed!.actions,
+          requiresConfirmation: parsed!.requiresConfirmation,
+          status: parsed!.requiresConfirmation ? 'pending_confirmation' : 'executed',
+        },
+      ]);
+
+      playTone('reply');
+      if (autoSpeak && replyText) {
+        const langTag = language === 'ta' ? 'ta-IN' : language === 'hi' ? 'hi-IN' : 'en-IN';
+        speakVoiceReply(replyText, langTag, {
+          onStart: () => setIsAssistantSpeaking(true),
+          onEnd: () => setIsAssistantSpeaking(false),
+        });
+      }
+    } else {
+      playTone('error');
+      addAssistantMessage('Could not parse command. You can say: "Mark Ravi present today" or "Ravi advance 500".');
     }
   };
 
@@ -266,14 +291,24 @@ export function ContractorAssistantPanel({ onRefreshDashboard }: ContractorAssis
       }
       if (onRefreshDashboard) onRefreshDashboard();
 
-      addAssistantMessage(
+      const savedMsg =
         language === 'ta'
           ? 'வெற்றிகரமாக தளப் பதிவேட்டில் பதிவு செய்யப்பட்டது!'
           : language === 'hi'
           ? 'सफलतापूर्वक साइट रजिस्टर में दर्ज कर लिया गया!'
-          : 'Successfully recorded in the contractor muster roll and persistent ledger!'
-      );
+          : 'Successfully recorded in the contractor muster roll and persistent ledger!';
+
+      addAssistantMessage(savedMsg);
+      playTone('success');
+      if (autoSpeak) {
+        const langTag = language === 'ta' ? 'ta-IN' : language === 'hi' ? 'hi-IN' : 'en-IN';
+        speakVoiceReply(savedMsg, langTag, {
+          onStart: () => setIsAssistantSpeaking(true),
+          onEnd: () => setIsAssistantSpeaking(false),
+        });
+      }
     } catch (e) {
+      playTone('error');
       addAssistantMessage('Failed to execute actions to database.');
     }
   };
@@ -315,9 +350,34 @@ export function ContractorAssistantPanel({ onRefreshDashboard }: ContractorAssis
           </div>
         </div>
 
-        <span className="text-[10px] text-[#E6C687] font-mono font-bold hidden sm:inline">
-          Active Provider: {activeSpeechProvider}
-        </span>
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              setAutoSpeak((prev) => {
+                const next = !prev;
+                if (!next) {
+                  stopVoiceReply();
+                  setIsAssistantSpeaking(false);
+                }
+                return next;
+              });
+            }}
+            className={`px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 border transition-colors cursor-pointer ${
+              autoSpeak
+                ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30 hover:bg-emerald-500/30'
+                : 'bg-white/10 text-gray-300 border-white/15 hover:bg-white/20'
+            }`}
+            title={autoSpeak ? 'Auto Voice Reply ON' : 'Auto Voice Reply OFF'}
+          >
+            {autoSpeak ? <Volume2 className={`w-3.5 h-3.5 ${isAssistantSpeaking ? 'animate-pulse' : ''}`} /> : <VolumeX className="w-3.5 h-3.5" />}
+            <span>{autoSpeak ? (isAssistantSpeaking ? 'Speaking...' : 'Voice Reply ON') : 'Muted'}</span>
+          </button>
+
+          <span className="text-[10px] text-[#E6C687] font-mono font-bold hidden sm:inline">
+            Active Provider: {activeSpeechProvider}
+          </span>
+        </div>
       </div>
 
       {/* Quick Action Chips Bar */}

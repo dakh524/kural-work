@@ -12,6 +12,7 @@ export type VoiceActionType =
   | 'VOICE_AGREEMENT'
   | 'JOIN_WORKSITE'
   | 'QUERY_STATUS'
+  | 'CONVERSATIONAL_REPLY'
   | 'CONFIRM'
   | 'CANCEL'
   | 'REPEAT'
@@ -71,6 +72,7 @@ export const ActionSchema = z.object({
     'VOICE_AGREEMENT',
     'JOIN_WORKSITE',
     'QUERY_STATUS',
+    'CONVERSATIONAL_REPLY',
     'CONFIRM',
     'CANCEL',
     'REPEAT',
@@ -303,6 +305,15 @@ function internalParseVoiceIntent(
     clean.includes('வருகை') ||
     clean.includes('attendance') ||
     clean.includes('present') ||
+    clean.includes('worked') ||
+    clean.includes('work pannen') ||
+    clean.includes('velai senjen') ||
+    clean.includes('velai paathen') ||
+    clean.includes('kaam kara') ||
+    clean.includes('duty') ||
+    clean.includes('shift') ||
+    clean.includes('8 hours') ||
+    clean.includes('4 hours') ||
     clean.includes('काम किया') ||
     clean.includes('kaam kiya') ||
     clean.includes('हाजिरी') ||
@@ -339,6 +350,12 @@ function internalParseVoiceIntent(
     clean.includes('एडवांस') ||
     clean.includes('अग्रिम') ||
     clean.includes('रुपये') ||
+    clean.includes('rupees') ||
+    /\brs\.?\b/.test(clean) ||
+    clean.includes('₹') ||
+    clean.includes('paid') ||
+    clean.includes('liya') ||
+    clean.includes('cash') ||
     clean.includes('diya') ||
     clean.includes('mila');
 
@@ -455,21 +472,156 @@ function internalParseVoiceIntent(
     };
   }
 
-  // Fallback Unknown
-  return {
-    intent: 'UNKNOWN',
-    actions: [{ type: 'UNKNOWN', description: 'Could not determine exact action.' }],
-    confidence: 0.4,
-    detectedLanguage: 'en',
+  // 9. CONVERSATIONAL HANDLERS (Greetings, Help, Minimum Wage, e-Shram, Complaints, Mediation)
+  const makeConversational = (
+    description: string,
+    ta: string,
+    hi: string,
+    en: string,
+    langHint: string = 'en'
+  ): Omit<ParsedVoiceResult, 'extractedData'> => ({
+    intent: 'CONVERSATIONAL_REPLY',
+    actions: [{ type: 'CONVERSATIONAL_REPLY', description }],
+    confidence: 0.92,
+    detectedLanguage: langHint,
     rawTranscript: transcript,
-    readBackText: {
-      ta: 'மன்னிக்கவும், தெளிவாக புரியவில்லை. "முழு நாள் வேலை" அல்லது "ஐநூறு ரூபாய் முன்பணம்" என்று பேசவும்.',
-      hi: 'माफ़ कीजिए, स्पष्ट नहीं हुआ। कृपया "पूरा दिन काम" या "500 रुपये एडवांस" बोलें।',
-      en: 'Could not recognize command. Try saying "Mark Ravi present today" or "500 rupees advance".',
-    },
+    readBackText: { ta, hi, en },
     requiresConfirmation: false,
-    clarificationNeeded: 'Please speak clearly specifying worker name, attendance, or payment amount.',
-  };
+  });
+
+  // Minimum wage queries
+  if (
+    clean.includes('minimum wage') ||
+    clean.includes('குறைந்தபட்ச கூலி') ||
+    clean.includes('न्यूनतम मजदूरी') ||
+    clean.includes('daily wage') ||
+    clean.includes('கூலி') ||
+    /\brate\b/.test(clean)
+  ) {
+    return makeConversational(
+      'Minimum wage guidance',
+      'தமிழ்நாட்டில் கட்டுமானத் தொழிலாளர்களுக்கு உதவியாளருக்கு ₹550–₹650 மற்றும் மேசன், கார்பெண்டர் போன்ற திறன்மிகு தொழிலாளர்களுக்கு ₹750–₹900 தினக்கூலி பரிந்துரைக்கப்படுகிறது. உங்கள் நல மையத்தில் உள்ள Minimum Wage Checker-ஐப் பார்க்கவும்.',
+      'तमिलनाडु निर्माण क्षेत्र में हेल्पर के लिए ₹550–₹650 और कुशल मिस्त्री/इलेक्ट्रीशियन के लिए ₹750–₹900 प्रतिदिन न्यूनतम मजदूरी अधिसूचित है। अधिक जानकारी के लिए Minimum Wage Checker खोलें।',
+      'For construction workers, Tamil Nadu state guidelines indicate roughly ₹550–₹650/day for helpers and ₹750–₹900/day for skilled masons, carpenters, or electricians. Open the Minimum Wage Checker in the Welfare Centre for exact category rates.',
+      clean.includes('கூலி') ? 'ta' : clean.includes('मजदूरी') ? 'hi' : 'en'
+    );
+  }
+
+  // e-Shram / TNUWWB / Welfare Schemes
+  if (
+    clean.includes('e-shram') ||
+    clean.includes('eshram') ||
+    clean.includes('இ-ஷ்ரம்') ||
+    clean.includes('நல வாரியம்') ||
+    clean.includes('tnuwwb') ||
+    clean.includes('pension') ||
+    clean.includes('welfare') ||
+    clean.includes('scheme') ||
+    clean.includes('திட்டம்') ||
+    clean.includes('योजना')
+  ) {
+    return makeConversational(
+      'e-Shram & Welfare Board guidance',
+      'e-Shram அட்டை பெற eshram.gov.in இணையதளம் அல்லது 14434 உதவி எண்ணை தொடர்பு கொள்ளவும். கட்டுமான தொழிலாளர் நல வாரிய ஓய்வூதியம் மற்றும் கல்வி உதவிக்கு tnuwwb.tn.gov.in மூலம் பதிவு செய்யலாம்.',
+      'e-Shram कार्ड के लिए eshram.gov.in पर जाएं या 14434 पर कॉल करें। निर्माण श्रमिक कल्याण बोर्ड की पेंशन और छात्रवृत्ति के लिए tnuwwb.tn.gov.in से पंजीकरण करें।',
+      'For an e-Shram UAN card, visit eshram.gov.in or call toll-free 14434. For construction worker pension, education grants, and accident coverage, check the Welfare Centre for TNUWWB registration at tnuwwb.tn.gov.in.',
+      clean.includes('திட்டம்') || clean.includes('வாரியம்') ? 'ta' : clean.includes('योजना') ? 'hi' : 'en'
+    );
+  }
+
+  // Grievance / Unpaid salary / SAMADHAN
+  if (
+    clean.includes('complaint') ||
+    clean.includes('grievance') ||
+    clean.includes('புகார்') ||
+    clean.includes('शिकायत') ||
+    clean.includes('samadhan') ||
+    clean.includes('சமாதான்') ||
+    clean.includes('unpaid') ||
+    clean.includes('சம்பளம் தரல') ||
+    clean.includes('paisa nahi diya')
+  ) {
+    return makeConversational(
+      'Grievance & SAMADHAN support guidance',
+      'நிலுவை சம்பளம் தொடர்பான புகார்களுக்கு AI Wage Detective மூலம் ஆதாரத்தை சரிபார்த்து, குறைதீர்ப்பு உதவியாளர் பக்கத்தில் SAMADHAN புகார் நகலை அச்சிடலாம்.',
+      'बकाया वेतन की शिकायत के लिए पहले AI Wage Detective में प्रमाण जांचें, फिर Grievance Assistant से SAMADHAN पोर्टल के लिए दावा प्रारूप तैयार करें।',
+      'If wages are unpaid or short, verify missing days in AI Wage Detective, try Bilingual AI Mediation, or open the Grievance Assistant to prepare a printable claim draft for SAMADHAN and the Labour Commissioner.',
+      clean.includes('புகார்') || clean.includes('சம்பளம்') ? 'ta' : clean.includes('शिकायत') ? 'hi' : 'en'
+    );
+  }
+
+  // Mediation / Report / Passport
+  if (
+    clean.includes('reconcil') ||
+    clean.includes('mediat') ||
+    clean.includes('சமரசம்') ||
+    clean.includes('सुलह') ||
+    clean.includes('report') ||
+    clean.includes('அறிக்கை') ||
+    clean.includes('रिपोर्ट') ||
+    clean.includes('passport') ||
+    clean.includes('பாஸ்போர்ட்')
+  ) {
+    return makeConversational(
+      'Mediation, Reports & Work Passport info',
+      'இருதரப்பு சமரசம் செய்ய AI Mediation பக்கத்தையும், PDF சம்பள சீட்டுக்கு Wage Reports பக்கத்தையும், திறன் அட்டைக்கு Work Passport பக்கத்தையும் பயன்படுத்தலாம்.',
+      'आपसी समाधान के लिए AI Mediation, PDF वेतन रिपोर्ट के लिए Wage Reports और कार्य प्रमाण पत्र के लिए Work Passport का उपयोग करें।',
+      'You can settle attendance differences amicably in Bilingual AI Mediation, print your ledger in Wage Reports, or view your verified work credential in Digital Work Passport.',
+      clean.includes('சமரசம்') || clean.includes('அறிக்கை') ? 'ta' : clean.includes('सुलह') || clean.includes('रिपोर्ट') ? 'hi' : 'en'
+    );
+  }
+
+  // Help / Capabilities
+  if (
+    clean.includes('help') ||
+    clean.includes('உதவி') ||
+    clean.includes('मदद') ||
+    clean.includes('what can you do') ||
+    clean.includes('enna pannum') ||
+    clean.includes('who are you') ||
+    clean.includes('nee yaaru')
+  ) {
+    return makeConversational(
+      'Assistant capabilities summary',
+      'நான் உங்கள் தினசரி வேலை வருகை, முன்பணம், சம்பள முரண்பாடுகள், குறைந்தபட்ச கூலி மற்றும் e-Shram போன்ற அரசு திட்டங்களுக்கு குரல் வழியாக உதவுவேன்.',
+      'मैं आपकी दैनिक हाजिरी, अग्रिम भुगतान, वेतन विसंगति जांच, न्यूनतम मजदूरी और e-Shram जैसी सरकारी योजनाओं में वॉयस द्वारा मदद कर सकता हूँ।',
+      'I can record daily attendance, log cash advances, investigate missing wages, guide you through e-Shram and TNUWWB schemes, and answer minimum wage questions in Tamil, Hindi, or English.',
+      clean.includes('உதவி') ? 'ta' : clean.includes('मदद') ? 'hi' : 'en'
+    );
+  }
+
+  // Greetings (checked after specific topics so "Vanakkam, how to get e-Shram?" answers e-Shram)
+  if (
+    /^(hi|hello|hey|namaste|vanakkam)\b/.test(clean) ||
+    clean.includes('how are you') ||
+    clean.includes('good morning') ||
+    clean.includes('good afternoon') ||
+    clean.includes('good evening') ||
+    clean.includes('வணக்கம்') ||
+    clean.includes('எப்படி இருக்க') ||
+    clean.includes('epdi iruka') ||
+    clean.includes('epdi iruk') ||
+    clean.includes('नमस्ते') ||
+    clean.includes('kaise ho') ||
+    clean.includes('कैसे हो')
+  ) {
+    return makeConversational(
+      'Greeting & introduction',
+      'வணக்கம்! நான் குரல் ஒர்க் AI உதவியாளர். இன்றைய வருகை, முன்பணம், சம்பள கணக்கு அல்லது அரசு நலத்திட்டங்கள் பற்றி என்னிடம் கேட்கலாம்.',
+      'नमस्ते! मैं कुरल वर्क AI सहायक हूँ। आप मुझसे आज की हाजिरी, एडवांस, बकाया मजदूरी या सरकारी योजनाओं के बारे में पूछ सकते हैं।',
+      'Hello! I am doing well and ready to help. You can speak to log attendance, record an advance, check wages, or ask about worker rights and schemes.',
+      clean.includes('வணக்கம்') ? 'ta' : clean.includes('नमस्ते') ? 'hi' : 'en'
+    );
+  }
+
+  // Warm Conversational Fallback (echoes user's phrase naturally instead of harsh unknown error)
+  return makeConversational(
+    `AI Voice Reply to: "${transcript}"`,
+    `"${transcript}" என்ற உங்கள் குரலைக் கேட்டேன். வருகை பதிவு, ₹500 முன்பணம், நிலுவை சம்பளம், குறைந்தபட்ச கூலி அல்லது e-Shram உதவி பற்றி எனக்குத் தெரிவிக்கவும்.`,
+    `मैंने आपका संदेश "${transcript}" सुना। आप हाजिरी दर्ज करने, ₹500 एडवांस, बकाया मजदूरी, न्यूनतम मजदूरी या e-Shram के बारे में पूछ सकते हैं।`,
+    `I heard "${transcript}". I can help you log today's attendance, record an advance, check your pending wage balance, or answer questions about minimum wages and e-Shram.`,
+    'en'
+  );
 }
 
 export function parseVoiceIntent(

@@ -165,7 +165,7 @@ export function RealTimeVoiceTranslatorModal({
         {/* HEADER */}
         <div className="p-4 sm:p-5 bg-[#0F2942] text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-linear-to-tr from-[#05603A] to-emerald-400 flex items-center justify-center text-white shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-[#05603A] bg-gradient-to-tr from-[#05603A] to-emerald-400 flex items-center justify-center text-white shadow-xs">
               <ArrowRightLeft className="w-5 h-5" />
             </div>
             <div>
@@ -199,7 +199,7 @@ export function RealTimeVoiceTranslatorModal({
         </div>
 
         {/* HACKATHON FINALE ANNOUNCEMENT BANNER */}
-        <div className="bg-linear-to-r from-amber-500/15 via-emerald-500/15 to-blue-500/15 border-b border-amber-200 px-4 py-3 flex items-start gap-3 text-xs shrink-0">
+        <div className="bg-gradient-to-r from-amber-500/15 via-emerald-500/15 to-blue-500/15 border-b border-amber-200 px-4 py-3 flex items-start gap-3 text-xs shrink-0">
           <div className="w-6 h-6 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs font-bold">
             🚀
           </div>

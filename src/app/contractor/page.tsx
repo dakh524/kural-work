@@ -611,7 +611,7 @@ export default function ContractorPortalPage() {
             </div>
 
             {/* Government Schemes & Statutory Compliance Banner */}
-            <div className="bg-linear-to-r from-emerald-50 via-teal-50 to-blue-50 border border-emerald-200 p-5 rounded-2xl shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="bg-gradient-to-r from-emerald-50 via-teal-50 to-blue-50 border border-emerald-200 p-5 rounded-2xl shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
                 <div className="w-12 h-12 rounded-xl bg-[#05603A] text-white flex items-center justify-center shrink-0 shadow-xs">
                   <Landmark className="w-6 h-6" />

@@ -32,7 +32,8 @@ import {
   SpeechProviderType,
 } from '@/lib/voice/SpeechRecognitionService';
 import { RecordedAudioResult } from '@/lib/voice/AudioRecorder';
-import { ParsedVoiceResult, SingleParsedAction } from '@/lib/voice/intentParser';
+import { parseVoiceIntent, ParsedVoiceResult, SingleParsedAction } from '@/lib/voice/intentParser';
+import { playTone, speakVoiceReply, stopVoiceReply } from '@/lib/voice/audioFeedback';
 import { VoiceDiagnosticsPanel, VoiceDiagnosticsData } from './VoiceDiagnosticsPanel';
 
 interface VoiceAssistantModalProps {
@@ -81,6 +82,8 @@ export function VoiceAssistantModal({
 
   // Manual typed command state
   const [manualText, setManualText] = useState<string>('');
+  const [autoSpeakReply, setAutoSpeakReply] = useState<boolean>(true);
+  const [isAssistantSpeaking, setIsAssistantSpeaking] = useState<boolean>(false);
 
   // Diagnostics State
   const [diagData, setDiagData] = useState<VoiceDiagnosticsData>({
@@ -137,16 +140,19 @@ export function VoiceAssistantModal({
       setMicVolume(0);
     } else {
       stopRecording();
+      stopVoiceReply();
+      setIsAssistantSpeaking(false);
       if (audioPlayerRef.current) {
         audioPlayerRef.current.pause();
       }
     }
   }, [isOpen]);
 
-  // Clean timer on unmount
+  // Clean timer and ongoing voice on unmount
   useEffect(() => {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
+      stopVoiceReply();
     };
   }, []);
 
@@ -154,6 +160,8 @@ export function VoiceAssistantModal({
   const startRecording = async () => {
     if (!speechServiceRef.current) return;
 
+    stopVoiceReply();
+    setIsAssistantSpeaking(false);
     setErrorMsg(null);
     setTranscript('');
     setParsedResult(null);
@@ -177,6 +185,7 @@ export function VoiceAssistantModal({
         },
       });
 
+      playTone('start');
       setStage('recording');
       setDiagData((prev) => ({ ...prev, micPermission: 'granted' }));
 
@@ -201,6 +210,7 @@ export function VoiceAssistantModal({
     }
 
     if (!speechServiceRef.current) return;
+    playTone('stop');
     setStage('processing');
 
     const result = await speechServiceRef.current.stopAndTranscribe(selectedLang, preferredProvider);
@@ -225,10 +235,22 @@ export function VoiceAssistantModal({
         detectedLanguage: result.detectedLanguageCode,
       }));
 
-      // Analyze intent with Groq / Deterministic Parser
-      await analyzeIntent(result.transcript);
+      // Analyze intent with Groq / Deterministic Parser and automatically give chime + voice reply
+      const parsed = await analyzeIntent(result.transcript);
       setStage('review');
+
+      playTone('reply');
+      if (autoSpeakReply && parsed?.readBackText) {
+        const replyText =
+          language === 'ta'
+            ? parsed.readBackText.ta
+            : language === 'hi'
+            ? parsed.readBackText.hi
+            : parsed.readBackText.en;
+        handleSpeakText(replyText);
+      }
     } else {
+      playTone('error');
       setErrorMsg(result.error || 'Could not transcribe speech clearly. Try speaking again or type your command.');
       setDiagData((prev) => ({ ...prev, errorMessage: result.error }));
       setStage('ready');
@@ -236,7 +258,7 @@ export function VoiceAssistantModal({
   };
 
   // ANALYZE INTENT VIA GROQ OR DETERMINISTIC ENGINE
-  const analyzeIntent = async (textToAnalyze: string) => {
+  const analyzeIntent = async (textToAnalyze: string): Promise<ParsedVoiceResult | null> => {
     try {
       const res = await fetch('/api/ai/intent', {
         method: 'POST',
@@ -255,10 +277,19 @@ export function VoiceAssistantModal({
           ...prev,
           extractedActions: json.result.actions,
         }));
+        return json.result as ParsedVoiceResult;
       }
     } catch (e: any) {
-      console.warn('Intent API error:', e);
+      console.warn('Intent API error, using local fallback parser:', e);
     }
+
+    const fallback = parseVoiceIntent(textToAnalyze);
+    setParsedResult(fallback);
+    setDiagData((prev) => ({
+      ...prev,
+      extractedActions: fallback.actions,
+    }));
+    return fallback;
   };
 
   // MANUAL TEXT SUBMISSION
@@ -266,17 +297,29 @@ export function VoiceAssistantModal({
     e.preventDefault();
     if (!manualText.trim()) return;
 
+    const cleanText = manualText.trim();
     setStage('processing');
-    setTranscript(manualText.trim());
+    setTranscript(cleanText);
     setDiagData((prev) => ({
       ...prev,
       activeProvider: 'Manual Text Input',
-      rawTranscript: manualText.trim(),
+      rawTranscript: cleanText,
     }));
 
-    await analyzeIntent(manualText.trim());
+    const parsed = await analyzeIntent(cleanText);
     setManualText('');
     setStage('review');
+
+    playTone('reply');
+    if (autoSpeakReply && parsed?.readBackText) {
+      const replyText =
+        language === 'ta'
+          ? parsed.readBackText.ta
+          : language === 'hi'
+          ? parsed.readBackText.hi
+          : parsed.readBackText.en;
+      handleSpeakText(replyText);
+    }
   };
 
   // REPLAY RECORDED AUDIO
@@ -297,15 +340,23 @@ export function VoiceAssistantModal({
     }
   };
 
-  // SPEAK TEXT CONFIRMATION
-  const handleSpeakText = (text: string) => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = selectedLang === 'auto' ? 'ta-IN' : selectedLang;
-      utterance.rate = 0.95;
-      window.speechSynthesis.speak(utterance);
-    }
+  // SPEAK TEXT CONFIRMATION (Sarvam AI / Web Speech API resilient fallback)
+  const handleSpeakText = (text: string, overrideLang?: string) => {
+    if (!text) return;
+    const langTag =
+      overrideLang ||
+      (selectedLang && selectedLang !== 'auto'
+        ? selectedLang
+        : language === 'ta'
+        ? 'ta-IN'
+        : language === 'hi'
+        ? 'hi-IN'
+        : 'en-IN');
+
+    speakVoiceReply(text, langTag, {
+      onStart: () => setIsAssistantSpeaking(true),
+      onEnd: () => setIsAssistantSpeaking(false),
+    });
   };
 
   // CONFIRM AND EXECUTE ALL ACTIONS TO DATABASE
@@ -386,17 +437,21 @@ export function VoiceAssistantModal({
       }));
 
       setStage('success');
+      playTone('success');
 
       // Spoken readout
-      const readText =
-        language === 'ta'
-          ? 'வெற்றிகரமாக பதிவு செய்யப்பட்டது.'
-          : language === 'hi'
-          ? 'सफलतापूर्वक दर्ज किया गया।'
-          : 'Saved successfully.';
-      handleSpeakText(readText);
+      if (autoSpeakReply) {
+        const readText =
+          language === 'ta'
+            ? 'வெற்றிகரமாக பதிவு செய்யப்பட்டது.'
+            : language === 'hi'
+            ? 'सफलतापूर्वक दर्ज किया गया।'
+            : 'Saved successfully.';
+        handleSpeakText(readText);
+      }
     } catch (err: any) {
       console.error('Execution failure:', err);
+      playTone('error');
       setErrorMsg('Failed to persist action to database. Please try again.');
       setDiagData((prev) => ({
         ...prev,
@@ -429,12 +484,38 @@ export function VoiceAssistantModal({
             </div>
           </div>
 
-          <button
-            onClick={onClose}
-            className="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center font-bold text-xs cursor-pointer"
-          >
-            ✕
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setAutoSpeakReply((prev) => {
+                  const next = !prev;
+                  if (!next) {
+                    stopVoiceReply();
+                    setIsAssistantSpeaking(false);
+                  }
+                  return next;
+                });
+              }}
+              title={autoSpeakReply ? 'Auto Voice Reply: ON' : 'Auto Voice Reply: OFF'}
+              className={`px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 border transition-colors cursor-pointer ${
+                autoSpeakReply
+                  ? 'bg-emerald-50 text-[#05603A] border-emerald-200 hover:bg-emerald-100'
+                  : 'bg-gray-100 text-gray-500 border-gray-200 hover:bg-gray-200'
+              }`}
+            >
+              {autoSpeakReply ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+              <span className="hidden sm:inline">{autoSpeakReply ? 'Voice Reply ON' : 'Muted'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center font-bold text-xs cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
         </div>
 
         {/* Scrollable Body */}
@@ -633,103 +714,156 @@ export function VoiceAssistantModal({
                 )}
               </div>
 
-              {/* Extracted Structured Actions List */}
-              <div className="space-y-2">
-                <span className="text-xs font-bold text-gray-700 block">
-                  Recognized Actions ({parsedResult?.actions.length || 0}):
-                </span>
+              {/* Extracted Structured Actions List (shown for ledger / action commands) */}
+              {parsedResult?.intent !== 'CONVERSATIONAL_REPLY' && (parsedResult?.actions?.length || 0) > 0 && (
+                <div className="space-y-2">
+                  <span className="text-xs font-bold text-gray-700 block">
+                    Recognized Actions ({parsedResult?.actions.length || 0}):
+                  </span>
 
-                {parsedResult?.actions.map((act, index) => (
-                  <div
-                    key={index}
-                    className="p-3.5 bg-[#EBF6EE] rounded-xl border border-emerald-300 flex items-start justify-between gap-3 text-xs"
-                  >
-                    <div className="flex items-start gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-[#05603A] text-white flex items-center justify-center font-bold text-xs shrink-0">
-                        {act.type === 'RECORD_ATTENDANCE' ? (
-                          <Calendar className="w-4 h-4 text-emerald-200" />
-                        ) : act.type === 'RECORD_ADVANCE' ? (
-                          <IndianRupee className="w-4 h-4 text-amber-200" />
-                        ) : (
-                          <Building className="w-4 h-4 text-white" />
-                        )}
-                      </div>
-                      <div>
-                        <span className="font-bold text-gray-900 block">{act.description}</span>
-                        <div className="flex flex-wrap items-center gap-2 mt-0.5 text-[11px] text-gray-600">
-                          {act.workerName && (
-                            <span className="bg-white px-2 py-0.5 rounded border border-emerald-200 font-medium">
-                              Worker: {act.workerName}
-                            </span>
+                  {parsedResult?.actions.map((act, index) => (
+                    <div
+                      key={index}
+                      className="p-3.5 bg-[#EBF6EE] rounded-xl border border-emerald-300 flex items-start justify-between gap-3 text-xs"
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <div className="w-8 h-8 rounded-lg bg-[#05603A] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                          {act.type === 'RECORD_ATTENDANCE' ? (
+                            <Calendar className="w-4 h-4 text-emerald-200" />
+                          ) : act.type === 'RECORD_ADVANCE' ? (
+                            <IndianRupee className="w-4 h-4 text-amber-200" />
+                          ) : (
+                            <Building className="w-4 h-4 text-white" />
                           )}
-                          {act.amountRupees && (
-                            <span className="bg-white px-2 py-0.5 rounded border border-emerald-200 font-mono font-bold text-emerald-800">
-                              ₹{act.amountRupees} ({act.amountPaise} paise)
-                            </span>
-                          )}
-                          {act.date && <span>Date: {act.date}</span>}
+                        </div>
+                        <div>
+                          <span className="font-bold text-gray-900 block">{act.description}</span>
+                          <div className="flex flex-wrap items-center gap-2 mt-0.5 text-[11px] text-gray-600">
+                            {act.workerName && (
+                              <span className="bg-white px-2 py-0.5 rounded border border-emerald-200 font-medium">
+                                Worker: {act.workerName}
+                              </span>
+                            )}
+                            {act.amountRupees && (
+                              <span className="bg-white px-2 py-0.5 rounded border border-emerald-200 font-mono font-bold text-emerald-800">
+                                ₹{act.amountRupees} ({act.amountPaise} paise)
+                              </span>
+                            )}
+                            {act.date && <span>Date: {act.date}</span>}
+                          </div>
                         </div>
                       </div>
+
+                      <span className="bg-[#05603A] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                        Ready
+                      </span>
                     </div>
+                  ))}
+                </div>
+              )}
 
-                    <span className="bg-[#05603A] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
-                      Ready
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              {/* Spoken Readout Prompt */}
+              {/* Spoken AI Reply Card */}
               {parsedResult?.readBackText && (
-                <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Volume2 className="w-4 h-4 text-amber-800 shrink-0" />
-                    <span className="text-amber-950 font-medium">
-                      {language === 'ta'
-                        ? parsedResult.readBackText.ta
-                        : language === 'hi'
-                        ? parsedResult.readBackText.hi
-                        : parsedResult.readBackText.en}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleSpeakText(
-                        language === 'ta'
+                <div
+                  className={`p-3.5 rounded-xl border text-xs flex items-center justify-between gap-2 ${
+                    !parsedResult.requiresConfirmation
+                      ? 'bg-emerald-50/90 border-emerald-300'
+                      : 'bg-amber-50 border-amber-200'
+                  }`}
+                >
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    {!parsedResult.requiresConfirmation ? (
+                      <Sparkles className={`w-4 h-4 text-[#05603A] shrink-0 mt-0.5 ${isAssistantSpeaking ? 'animate-pulse' : ''}`} />
+                    ) : (
+                      <Volume2 className={`w-4 h-4 text-amber-800 shrink-0 mt-0.5 ${isAssistantSpeaking ? 'animate-pulse text-[#05603A]' : ''}`} />
+                    )}
+                    <div className="min-w-0 space-y-0.5">
+                      <span
+                        className={`text-[10px] font-bold uppercase tracking-wider block ${
+                          isAssistantSpeaking ? 'text-[#05603A]' : 'text-gray-500'
+                        }`}
+                      >
+                        {isAssistantSpeaking ? 'Speaking AI Reply...' : 'AI Voice Reply'}
+                      </span>
+                      <span
+                        className={`font-semibold leading-relaxed block ${
+                          !parsedResult.requiresConfirmation ? 'text-gray-900' : 'text-amber-950'
+                        }`}
+                      >
+                        {language === 'ta'
                           ? parsedResult.readBackText.ta
                           : language === 'hi'
                           ? parsedResult.readBackText.hi
-                          : parsedResult.readBackText.en
-                      )
-                    }
-                    className="p-1 text-amber-800 hover:text-amber-950 cursor-pointer"
+                          : parsedResult.readBackText.en}
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (isAssistantSpeaking) {
+                        stopVoiceReply();
+                        setIsAssistantSpeaking(false);
+                      } else {
+                        handleSpeakText(
+                          language === 'ta'
+                            ? parsedResult.readBackText.ta
+                            : language === 'hi'
+                            ? parsedResult.readBackText.hi
+                            : parsedResult.readBackText.en
+                        );
+                      }
+                    }}
+                    title={isAssistantSpeaking ? 'Stop speaking' : 'Replay AI voice reply'}
+                    className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-gray-50 border border-gray-200 text-gray-800 cursor-pointer flex items-center gap-1 shrink-0 text-[10px] font-bold shadow-2xs"
                   >
-                    <Volume2 className="w-4 h-4" />
+                    {isAssistantSpeaking ? <Square className="w-3 h-3" /> : <Volume2 className="w-3.5 h-3.5 text-[#05603A]" />}
+                    <span>{isAssistantSpeaking ? 'Stop' : 'Replay'}</span>
                   </button>
                 </div>
               )}
 
-              {/* Action Buttons: Confirm vs Re-record */}
-              <div className="flex gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={startRecording}
-                  className="flex-1 py-3 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>{vmT.reRecord || 'Re-record'}</span>
-                </button>
+              {/* Action Buttons: Confirm vs Conversational Ask More */}
+              {parsedResult?.requiresConfirmation ? (
+                <div className="flex gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={startRecording}
+                    className="flex-1 py-3 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>{vmT.reRecord || 'Re-record'}</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={handleConfirmAndExecute}
-                  className="flex-2 py-3 bg-[#05603A] hover:bg-[#077849] active:scale-95 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
-                >
-                  <CheckCircle2 className="w-4 h-4 text-emerald-200" />
-                  <span>{vmT.confirmAction || 'Confirm & Save to Ledger'}</span>
-                </button>
-              </div>
+                  <button
+                    type="button"
+                    onClick={handleConfirmAndExecute}
+                    className="flex-2 py-3 bg-[#05603A] hover:bg-[#077849] active:scale-95 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
+                  >
+                    <CheckCircle2 className="w-4 h-4 text-emerald-200" />
+                    <span>{vmT.confirmAction || 'Confirm & Save to Ledger'}</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="flex gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={startRecording}
+                    className="flex-2 py-3 bg-[#05603A] hover:bg-[#077849] active:scale-95 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
+                  >
+                    <Mic className="w-4 h-4 text-emerald-200" />
+                    <span>{language === 'ta' ? 'மீண்டும் பேசவும்' : language === 'hi' ? 'फिर से बोलें' : 'Speak Again / Ask More'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="flex-1 py-3 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <span>{vmT.doneBtn || 'Done'}</span>
+                  </button>
+                </div>
+              )}
             </div>
           )}
 

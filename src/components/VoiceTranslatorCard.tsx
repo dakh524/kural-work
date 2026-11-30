@@ -23,7 +23,7 @@ export function VoiceTranslatorCard({ speakerMode = 'worker' }: VoiceTranslatorC
 
   return (
     <>
-      <div className="bg-linear-to-r from-[#0F2942] via-[#163a5c] to-[#05603A] text-white rounded-3xl p-5 sm:p-6 shadow-sm border border-emerald-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="bg-[#0F2942] bg-gradient-to-r from-[#0F2942] via-[#163a5c] to-[#05603A] text-white rounded-3xl p-5 sm:p-6 shadow-sm border border-emerald-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-start sm:items-center gap-3.5">
           <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-[#E6C687] shrink-0 border border-white/10 shadow-xs">
             <ArrowRightLeft className="w-6 h-6 animate-pulse" />

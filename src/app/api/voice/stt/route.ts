@@ -44,6 +44,18 @@ export async function POST(request: Request) {
     const sarvamKey = process.env.SARVAM_API_KEY;
     const groqKey = process.env.GROQ_API_KEY;
 
+    // Strip ;codecs=opus from MIME type because Sarvam AI rejects parameters like audio/webm;codecs=opus
+    const rawMime = (file.type || 'audio/webm').split(';')[0].trim() || 'audio/webm';
+    const ext = rawMime.includes('mp4')
+      ? 'm4a'
+      : rawMime.includes('ogg')
+      ? 'ogg'
+      : rawMime.includes('wav')
+      ? 'wav'
+      : 'webm';
+    const fileBuffer = await file.arrayBuffer();
+    const cleanBlob = new Blob([fileBuffer], { type: rawMime });
+
     let primaryError: string | null = null;
 
     // =========================================================================
@@ -53,7 +65,7 @@ export async function POST(request: Request) {
       try {
         const sarvamLang = normalizeSarvamLanguageCode(requestedLanguage);
         const sarvamFormData = new FormData();
-        sarvamFormData.append('file', file, 'recording.wav');
+        sarvamFormData.append('file', cleanBlob, `recording.${ext}`);
         sarvamFormData.append('model', 'saaras:v3');
 
         if (sarvamLang && sarvamLang !== 'unknown') {
@@ -99,7 +111,7 @@ export async function POST(request: Request) {
       try {
         const groqLang = normalizeGroqLanguageCode(requestedLanguage);
         const groqFormData = new FormData();
-        groqFormData.append('file', file, 'recording.webm');
+        groqFormData.append('file', cleanBlob, `recording.${ext}`);
         groqFormData.append('model', 'whisper-large-v3-turbo');
 
         if (groqLang) {

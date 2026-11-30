@@ -418,7 +418,7 @@ export default function WorkerPortalPage() {
 
               <a
                 href="#welfare-centre"
-                className="col-span-2 p-3 rounded-xl bg-linear-to-r from-emerald-50 via-teal-50 to-blue-50 hover:from-emerald-100 hover:to-blue-100 border border-emerald-200 text-left transition-all group flex items-center justify-between cursor-pointer"
+                className="col-span-2 p-3 rounded-xl bg-gradient-to-r from-emerald-50 via-teal-50 to-blue-50 hover:from-emerald-100 hover:to-blue-100 border border-emerald-200 text-left transition-all group flex items-center justify-between cursor-pointer"
               >
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-lg bg-[#05603A] text-white flex items-center justify-center shrink-0 shadow-xs">

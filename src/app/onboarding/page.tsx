@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { useUser } from '@clerk/nextjs';
+import { useAuth } from '@/components/AuthProvider';
 import {
   HardHat,
   Building,
@@ -24,7 +24,7 @@ import {
 
 export default function OnboardingPage() {
   const router = useRouter();
-  const { user, isLoaded, isSignedIn } = useUser();
+  const auth = useAuth();
 
   // Step 1: Role Selection ('worker' | 'contractor')
   // Step 2: Complete Profile
@@ -43,23 +43,22 @@ export default function OnboardingPage() {
   const [companyName, setCompanyName] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Automatically pre-fill profile from Clerk and check if returning user already has a profile
+  // Automatically pre-fill profile from AuthProvider and check if returning user already has a profile
   useEffect(() => {
-    if (isLoaded && isSignedIn && user) {
-      if (user.fullName) setName(user.fullName);
-      else if (user.firstName) setName(user.firstName);
-      if (user.primaryEmailAddress?.emailAddress) setEmail(user.primaryEmailAddress.emailAddress);
-      if (user.primaryPhoneNumber?.phoneNumber) setPhone(user.primaryPhoneNumber.phoneNumber);
+    if (!auth.isLoading && auth.isSignedIn && auth.userId) {
+      if (auth.userName) setName(auth.userName);
+      if (auth.userEmail) setEmail(auth.userEmail);
+      if (auth.userPhone) setPhone(auth.userPhone);
 
       // Fast check for returning user
-      fetch(`/api/auth/profile?clerk_id=${user.id}`)
+      fetch(`/api/auth/profile?clerk_id=${auth.userId}`)
         .then((res) => res.json())
         .then((data) => {
           if (data.success && data.exists && data.user) {
             try {
               localStorage.setItem('kural_auth_role', data.user.role);
               localStorage.setItem('kural_user_name', data.user.name);
-              localStorage.setItem('kural_clerk_id', user.id);
+              localStorage.setItem('kural_clerk_id', auth.userId);
             } catch (e) {}
             // Redirect directly to dashboard without repeating onboarding
             router.push(data.user.role === 'contractor' ? '/contractor' : '/worker');
@@ -67,7 +66,7 @@ export default function OnboardingPage() {
         })
         .catch(() => {});
     }
-  }, [isLoaded, isSignedIn, user, router]);
+  }, [auth.isLoading, auth.isSignedIn, auth.userId, auth.userName, auth.userEmail, auth.userPhone, router]);
 
   const handleRoleSelect = (role: 'worker' | 'contractor') => {
     setSelectedRole(role);
@@ -78,10 +77,11 @@ export default function OnboardingPage() {
     e.preventDefault();
     setIsSubmitting(true);
 
-    const clerkId = user?.id || localStorage.getItem('kural_clerk_id') || `usr_${Date.now()}`;
-    const userName = name.trim() || user?.fullName || (selectedRole === 'worker' ? 'Worker User' : 'Contractor User');
+    const clerkId = auth.userId || localStorage.getItem('kural_clerk_id') || `usr_${Date.now()}`;
+    const userName = name.trim() || auth.userName || (selectedRole === 'worker' ? 'Worker User' : 'Contractor User');
 
     try {
+      auth.setRole(selectedRole);
       localStorage.setItem('kural_auth_role', selectedRole);
       localStorage.setItem('kural_user_name', userName);
       localStorage.setItem('kural_clerk_id', clerkId);
@@ -94,8 +94,8 @@ export default function OnboardingPage() {
           clerk_id: clerkId,
           role: selectedRole,
           name: userName,
-          email: email.trim() || user?.primaryEmailAddress?.emailAddress || '',
-          phone: phone.trim() || user?.primaryPhoneNumber?.phoneNumber || '',
+          email: email.trim() || auth.userEmail || '',
+          phone: phone.trim() || auth.userPhone || '',
           trade: selectedRole === 'worker' ? trade : 'Contractor',
           company_name: selectedRole === 'contractor' ? companyName.trim() : '',
           preferred_language: language,

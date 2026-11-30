@@ -56,7 +56,7 @@ export function ProactiveWageProtectionAgent({
       {/* HEADER SECTION */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
         <div className="flex items-start sm:items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-linear-to-br from-[#0F2942] to-[#05603A] text-white flex items-center justify-center shrink-0 shadow-xs">
+          <div className="w-11 h-11 rounded-2xl bg-[#0F2942] bg-gradient-to-br from-[#0F2942] to-[#05603A] text-white flex items-center justify-center shrink-0 shadow-xs">
             <ShieldAlert className="w-6 h-6 text-[#E6C687]" />
           </div>
           <div>

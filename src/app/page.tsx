@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -8,6 +8,7 @@ import { AppLayout } from '@/components/AppLayout';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { useAuth } from '@/components/AuthProvider';
 import { VoiceAssistantModal } from '@/components/VoiceAssistantModal';
+import { HackathonWelcomeModal } from '@/components/HackathonWelcomeModal';
 import { VERIFIED_NEWS_ARTICLES } from '@/data/verifiedNews';
 import {
   Mic,
@@ -25,8 +26,10 @@ import {
   Sparkles,
   FileText,
   Volume2,
+  VolumeX,
   Users,
   Play,
+  Pause,
   RotateCcw,
   Clock,
   Layers,
@@ -55,6 +58,29 @@ export default function HomePage() {
   const { language, t } = useLanguage();
   const [isVoiceOpen, setIsVoiceOpen] = useState(false);
   const [showAllNews, setShowAllNews] = useState(false);
+
+  const heroVideoRef = useRef<HTMLVideoElement>(null);
+  const [isVideoMuted, setIsVideoMuted] = useState(true);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(true);
+
+  const toggleVideoMute = () => {
+    const vid = heroVideoRef.current;
+    if (!vid) return;
+    vid.muted = !vid.muted;
+    setIsVideoMuted(vid.muted);
+  };
+
+  const toggleVideoPlay = () => {
+    const vid = heroVideoRef.current;
+    if (!vid) return;
+    if (vid.paused) {
+      vid.play().catch(() => {});
+      setIsVideoPlaying(true);
+    } else {
+      vid.pause();
+      setIsVideoPlaying(false);
+    }
+  };
 
   // If user is already authenticated as worker or contractor, redirect straight to their portal
   useEffect(() => {
@@ -211,10 +237,10 @@ export default function HomePage() {
           ===================================================================== */}
       <section id="hero" className="w-full relative block bg-white border-b border-gray-200 py-10 sm:py-16 lg:py-20 clear-both scroll-mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             
-            {/* Left Column (7 cols) */}
-            <div className="lg:col-span-7 space-y-6 text-left">
+            {/* Left Column (6 cols) */}
+            <div className="lg:col-span-6 space-y-6 text-left">
               <div className="inline-flex items-center gap-2 bg-[#EBF6EE] text-[#087F5B] border border-[#C8E6C9] px-3.5 py-1.5 rounded-full text-xs font-bold shadow-2xs">
                 <Mic className="w-3.5 h-3.5 text-[#087F5B]" />
                 <span>
@@ -338,27 +364,85 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Right Column: Authentic Indian Construction Worker Image integrated naturally */}
-            <div className="lg:col-span-5 flex justify-center">
-              <div className="w-full max-w-md relative overflow-hidden rounded-2xl bg-gray-50 border border-gray-200">
-                <div className="relative aspect-[4/3] w-full">
-                  <Image
-                    src="/kural-hero-worker.jpg"
-                    alt="Indian daily wage construction worker recording attendance and wage terms using voice on mobile phone"
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 480px"
-                    className="object-cover object-top"
-                  />
-                </div>
-                <div className="p-3.5 bg-[#FAF8F2] border-t border-gray-200 flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2 text-gray-700">
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                    <span className="font-bold text-gray-900">Ravi Kumar • Sector 4 Metro Line</span>
+            {/* Right Column (6 cols): Larger Premium Hero Showcase Video */}
+            <div className="lg:col-span-6 flex justify-center lg:justify-end">
+              <div className="w-full max-w-2xl relative group">
+                {/* Soft Decorative Ambient Aura Behind Video Card */}
+                <div className="pointer-events-none absolute -inset-3 rounded-[30px] bg-gradient-to-tr from-[#087F5B]/20 via-[#C5A059]/15 to-[#102B46]/20 blur-2xl" />
+
+                {/* Elevated Outer Bezel Frame */}
+                <div className="relative rounded-[26px] p-2 bg-gradient-to-br from-white via-[#FAF8F2] to-emerald-50/60 border border-[#C5A059]/40 shadow-2xl shadow-[#102B46]/15">
+                  <div className="relative aspect-[16/11] w-full overflow-hidden rounded-2xl bg-[#102B46] ring-1 ring-black/10">
+                    <video
+                      ref={heroVideoRef}
+                      src="/videos/kural-hero-video.mp4"
+                      poster="/kural-hero-worker.jpg"
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      preload="metadata"
+                      onPlay={() => setIsVideoPlaying(true)}
+                      onPause={() => setIsVideoPlaying(false)}
+                      className="w-full h-full object-cover"
+                    />
+
+                    {/* Rich Bottom Gradient Scrim */}
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#102B46]/80 via-[#102B46]/30 to-transparent" />
+
+                    {/* Top-Left Compact Frosted Badge */}
+                    <div className="absolute top-3.5 left-3.5 bg-[#102B46]/75 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/20 flex items-center gap-1.5 shadow-sm">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                      <span>
+                        {language === 'ta'
+                          ? 'உண்மை நிலை · ஏன் குரல்'
+                          : language === 'hi'
+                          ? 'वास्तविक कहानी · कुरल क्यों'
+                          : 'Real Story · Why KURAL'}
+                      </span>
+                    </div>
+
+                    {/* Bottom-Left Tagline Overlay */}
+                    <div className="pointer-events-none absolute bottom-3.5 left-3.5 right-24">
+                      <p className="text-xs sm:text-sm font-bold text-white drop-shadow-sm truncate">
+                        {language === 'ta'
+                          ? 'ஒவ்வொரு குரலும் முக்கியம். ஒவ்வொரு ரூபாயும் பெறுமதி.'
+                          : language === 'hi'
+                          ? 'हर आवाज़ ज़रूरी है। हर रुपया मायने रखता है।'
+                          : 'Every Voice Counts. Every Rupee Matters.'}
+                      </p>
+                    </div>
+
+                    {/* Bottom-Right Frosted Controls */}
+                    <div className="absolute bottom-3.5 right-3.5 flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={toggleVideoPlay}
+                        aria-label={isVideoPlaying ? 'Pause video' : 'Play video'}
+                        className="w-9 h-9 rounded-full bg-[#102B46]/80 hover:bg-[#102B46] hover:scale-105 active:scale-95 backdrop-blur-md text-white border border-white/25 flex items-center justify-center transition-all shadow-md cursor-pointer"
+                      >
+                        {isVideoPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={toggleVideoMute}
+                        aria-label={isVideoMuted ? 'Unmute video' : 'Mute video'}
+                        className="w-9 h-9 rounded-full bg-[#102B46]/80 hover:bg-[#102B46] hover:scale-105 active:scale-95 backdrop-blur-md text-white border border-white/25 flex items-center justify-center transition-all shadow-md cursor-pointer"
+                      >
+                        {isVideoMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                      </button>
+                    </div>
                   </div>
-                  <span className="bg-[#EBF6EE] text-[#087F5B] text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-200">
-                    Voice Log Verified
-                  </span>
+
+                  <div className="px-3 pt-2.5 pb-1 flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-2 text-gray-700">
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="font-bold text-gray-900">Ravi Kumar • Sector 4 Metro Line</span>
+                    </div>
+                    <span className="bg-[#EBF6EE] text-[#087F5B] text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-emerald-200">
+                      Voice Log Verified
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1506,6 +1590,9 @@ export default function HomePage() {
           setIsVoiceOpen(false);
         }}
       />
+
+      {/* Hackathon Welcome Modal (Public landing page, once per session for guests) */}
+      <HackathonWelcomeModal />
     </AppLayout>
   );
 }
