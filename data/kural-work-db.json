@@ -1,0 +1,1152 @@
+{
+  "users": [
+    {
+      "id": "usr_ravi_001",
+      "role": "worker",
+      "name": "Ravi Kumar",
+      "phone": "+91 98765 43210",
+      "preferred_language": "ta",
+      "created_at": "2026-11-01T08:00:00Z"
+    },
+    {
+      "id": "usr_contractor_001",
+      "role": "contractor",
+      "name": "Sharma Construction (Rajesh Sharma)",
+      "phone": "+91 98111 22334",
+      "preferred_language": "hi",
+      "created_at": "2026-11-01T08:00:00Z"
+    },
+    {
+      "id": "usr_1796031644917_e7jj",
+      "clerk_id": "clerk_worker_alpha_1796031644908",
+      "role": "worker",
+      "name": "Alpha Worker",
+      "phone": "+91 99999 11111",
+      "email": "alpha@test.org",
+      "preferred_language": "ta",
+      "is_demo": false,
+      "created_at": "2026-11-30T09:40:44.917Z"
+    },
+    {
+      "id": "usr_1796031644928_gjd6",
+      "clerk_id": "clerk_worker_beta_1796031644921",
+      "role": "worker",
+      "name": "Beta Worker",
+      "phone": "+91 99999 22222",
+      "email": "beta@test.org",
+      "preferred_language": "hi",
+      "is_demo": false,
+      "created_at": "2026-11-30T09:40:44.928Z"
+    },
+    {
+      "id": "usr_1796031644953_9ohq",
+      "clerk_id": "clerk_contractor_gamma_1796031644948",
+      "role": "contractor",
+      "name": "Gamma Infrastructure",
+      "phone": "+91 99999 33333",
+      "email": "gamma@test.org",
+      "preferred_language": "en",
+      "is_demo": false,
+      "created_at": "2026-11-30T09:40:44.953Z"
+    },
+    {
+      "id": "usr_1796031644963_m5l6",
+      "clerk_id": "clerk_contractor_delta_1796031644957",
+      "role": "contractor",
+      "name": "Delta Builders",
+      "phone": "+91 99999 44444",
+      "email": "delta@test.org",
+      "preferred_language": "ta",
+      "is_demo": false,
+      "created_at": "2026-11-30T09:40:44.963Z"
+    },
+    {
+      "id": "usr_1796031813696_gwe2",
+      "clerk_id": "clerk_worker_alpha_1796031813669",
+      "role": "worker",
+      "name": "Alpha Worker",
+      "phone": "+91 99999 11111",
+      "email": "alpha@test.org",
+      "preferred_language": "ta",
+      "is_demo": false,
+      "created_at": "2026-11-30T09:43:33.696Z"
+    },
+    {
+      "id": "usr_1796031813711_ikst",
+      "clerk_id": "clerk_worker_beta_1796031813700",
+      "role": "worker",
+      "name": "Beta Worker",
+      "phone": "+91 99999 22222",
+      "email": "beta@test.org",
+      "preferred_language": "hi",
+      "is_demo": false,
+      "created_at": "2026-11-30T09:43:33.711Z"
+    },
+    {
+      "id": "usr_1796031813760_d9pz",
+      "clerk_id": "clerk_contractor_gamma_1796031813752",
+      "role": "contractor",
+      "name": "Gamma Infrastructure",
+      "phone": "+91 99999 33333",
+      "email": "gamma@test.org",
+      "preferred_language": "en",
+      "is_demo": false,
+      "created_at": "2026-11-30T09:43:33.760Z"
+    },
+    {
+      "id": "usr_1796031813773_eka7",
+      "clerk_id": "clerk_contractor_delta_1796031813764",
+      "role": "contractor",
+      "name": "Delta Builders",
+      "phone": "+91 99999 44444",
+      "email": "delta@test.org",
+      "preferred_language": "ta",
+      "is_demo": false,
+      "created_at": "2026-11-30T09:43:33.773Z"
+    },
+    {
+      "id": "usr_1796032306443_g7cy",
+      "clerk_id": "clerk_worker_alpha_1796032306422",
+      "role": "worker",
+      "name": "Alpha Worker",
+      "phone": "+91 99999 11111",
+      "email": "alpha@test.org",
+      "preferred_language": "ta",
+      "is_demo": false,
+      "created_at": "2026-11-30T09:51:46.443Z"
+    },
+    {
+      "id": "usr_1796032306457_w7bl",
+      "clerk_id": "clerk_worker_beta_1796032306449",
+      "role": "worker",
+      "name": "Beta Worker",
+      "phone": "+91 99999 22222",
+      "email": "beta@test.org",
+      "preferred_language": "hi",
+      "is_demo": false,
+      "created_at": "2026-11-30T09:51:46.457Z"
+    },
+    {
+      "id": "usr_1796032306489_cxei",
+      "clerk_id": "clerk_contractor_gamma_1796032306481",
+      "role": "contractor",
+      "name": "Gamma Infrastructure",
+      "phone": "+91 99999 33333",
+      "email": "gamma@test.org",
+      "preferred_language": "en",
+      "is_demo": false,
+      "created_at": "2026-11-30T09:51:46.489Z"
+    },
+    {
+      "id": "usr_1796032306502_jxww",
+      "clerk_id": "clerk_contractor_delta_1796032306493",
+      "role": "contractor",
+      "name": "Delta Builders",
+      "phone": "+91 99999 44444",
+      "email": "delta@test.org",
+      "preferred_language": "ta",
+      "is_demo": false,
+      "created_at": "2026-11-30T09:51:46.502Z"
+    },
+    {
+      "id": "usr_1796032582735_gacl",
+      "clerk_id": "clerk_worker_alpha_1796032582721",
+      "role": "worker",
+      "name": "Alpha Worker",
+      "phone": "+91 99999 11111",
+      "email": "alpha@test.org",
+      "preferred_language": "ta",
+      "is_demo": false,
+      "created_at": "2026-11-30T09:56:22.735Z"
+    },
+    {
+      "id": "usr_1796032582744_zh85",
+      "clerk_id": "clerk_worker_beta_1796032582738",
+      "role": "worker",
+      "name": "Beta Worker",
+      "phone": "+91 99999 22222",
+      "email": "beta@test.org",
+      "preferred_language": "hi",
+      "is_demo": false,
+      "created_at": "2026-11-30T09:56:22.744Z"
+    },
+    {
+      "id": "usr_1796032582766_syud",
+      "clerk_id": "clerk_contractor_gamma_1796032582762",
+      "role": "contractor",
+      "name": "Gamma Infrastructure",
+      "phone": "+91 99999 33333",
+      "email": "gamma@test.org",
+      "preferred_language": "en",
+      "is_demo": false,
+      "created_at": "2026-11-30T09:56:22.766Z"
+    },
+    {
+      "id": "usr_1796032582774_unao",
+      "clerk_id": "clerk_contractor_delta_1796032582770",
+      "role": "contractor",
+      "name": "Delta Builders",
+      "phone": "+91 99999 44444",
+      "email": "delta@test.org",
+      "preferred_language": "ta",
+      "is_demo": false,
+      "created_at": "2026-11-30T09:56:22.774Z"
+    },
+    {
+      "id": "usr_1796035440754_gpgs",
+      "clerk_id": "user_3MouZ4smXNmq1HisFI89KsTrFNU",
+      "role": "contractor",
+      "name": "DHIVAKAR BALAKRISHNAN",
+      "phone": "hgjgkjh",
+      "email": "mrdhivakarofficial@gmail.com",
+      "preferred_language": "ta",
+      "is_demo": false,
+      "created_at": "2026-11-30T10:44:00.754Z"
+    }
+  ],
+  "worker_profiles": [
+    {
+      "id": "wkr_ravi_001",
+      "user_id": "usr_ravi_001",
+      "occupation": "Mason & Construction Worker",
+      "daily_wage_paise": 80000,
+      "standard_hours": 8,
+      "worksite": "Metro Line Pillar Project - Sector 4",
+      "skills": [
+        "Bricklaying",
+        "Plastering",
+        "Concrete Mixing",
+        "Tile Laying"
+      ],
+      "contractor_id": "cnt_sharma_001",
+      "created_at": "2026-11-01T08:00:00Z"
+    },
+    {
+      "id": "wkr_1796031644917_1hxs",
+      "user_id": "usr_1796031644917_e7jj",
+      "occupation": "Electrician",
+      "daily_wage_paise": 80000,
+      "standard_hours": 8,
+      "worksite": "",
+      "skills": [
+        "Electrician"
+      ],
+      "created_at": "2026-11-30T09:40:44.917Z"
+    },
+    {
+      "id": "wkr_1796031644928_um0b",
+      "user_id": "usr_1796031644928_gjd6",
+      "occupation": "Plumber",
+      "daily_wage_paise": 80000,
+      "standard_hours": 8,
+      "worksite": "",
+      "skills": [
+        "Plumber"
+      ],
+      "created_at": "2026-11-30T09:40:44.928Z"
+    },
+    {
+      "id": "wkr_1796031813696_ffyb",
+      "user_id": "usr_1796031813696_gwe2",
+      "occupation": "Electrician",
+      "daily_wage_paise": 80000,
+      "standard_hours": 8,
+      "worksite": "",
+      "skills": [
+        "Electrician"
+      ],
+      "created_at": "2026-11-30T09:43:33.696Z"
+    },
+    {
+      "id": "wkr_1796031813711_p6u8",
+      "user_id": "usr_1796031813711_ikst",
+      "occupation": "Plumber",
+      "daily_wage_paise": 80000,
+      "standard_hours": 8,
+      "worksite": "",
+      "skills": [
+        "Plumber"
+      ],
+      "created_at": "2026-11-30T09:43:33.711Z"
+    },
+    {
+      "id": "wkr_1796032306443_rw6r",
+      "user_id": "usr_1796032306443_g7cy",
+      "occupation": "Electrician",
+      "daily_wage_paise": 80000,
+      "standard_hours": 8,
+      "worksite": "",
+      "skills": [
+        "Electrician"
+      ],
+      "created_at": "2026-11-30T09:51:46.444Z"
+    },
+    {
+      "id": "wkr_1796032306457_vthu",
+      "user_id": "usr_1796032306457_w7bl",
+      "occupation": "Plumber",
+      "daily_wage_paise": 80000,
+      "standard_hours": 8,
+      "worksite": "",
+      "skills": [
+        "Plumber"
+      ],
+      "created_at": "2026-11-30T09:51:46.457Z"
+    },
+    {
+      "id": "wkr_1796032582735_0dtd",
+      "user_id": "usr_1796032582735_gacl",
+      "occupation": "Electrician",
+      "daily_wage_paise": 80000,
+      "standard_hours": 8,
+      "worksite": "",
+      "skills": [
+        "Electrician"
+      ],
+      "created_at": "2026-11-30T09:56:22.735Z"
+    },
+    {
+      "id": "wkr_1796032582744_5k3b",
+      "user_id": "usr_1796032582744_zh85",
+      "occupation": "Plumber",
+      "daily_wage_paise": 80000,
+      "standard_hours": 8,
+      "worksite": "",
+      "skills": [
+        "Plumber"
+      ],
+      "created_at": "2026-11-30T09:56:22.744Z"
+    }
+  ],
+  "contractor_profiles": [
+    {
+      "id": "cnt_sharma_001",
+      "user_id": "usr_contractor_001",
+      "company_name": "Sharma Builders & Infra Pvt Ltd",
+      "site_locations": [
+        "Sector 4 Metro Line",
+        "Velachery Residential Complex"
+      ],
+      "contact_phone": "+91 98111 22334",
+      "created_at": "2026-11-01T08:00:00Z"
+    },
+    {
+      "id": "cnt_1796031644953_09y2",
+      "user_id": "usr_1796031644953_9ohq",
+      "company_name": "Gamma Infra Ltd",
+      "site_locations": [],
+      "contact_phone": "+91 99999 33333",
+      "created_at": "2026-11-30T09:40:44.953Z"
+    },
+    {
+      "id": "cnt_1796031644963_52ve",
+      "user_id": "usr_1796031644963_m5l6",
+      "company_name": "Delta Builders Corp",
+      "site_locations": [],
+      "contact_phone": "+91 99999 44444",
+      "created_at": "2026-11-30T09:40:44.963Z"
+    },
+    {
+      "id": "cnt_1796031813761_xvzn",
+      "user_id": "usr_1796031813760_d9pz",
+      "company_name": "Gamma Infra Ltd",
+      "site_locations": [],
+      "contact_phone": "+91 99999 33333",
+      "created_at": "2026-11-30T09:43:33.761Z"
+    },
+    {
+      "id": "cnt_1796031813773_7955",
+      "user_id": "usr_1796031813773_eka7",
+      "company_name": "Delta Builders Corp",
+      "site_locations": [],
+      "contact_phone": "+91 99999 44444",
+      "created_at": "2026-11-30T09:43:33.773Z"
+    },
+    {
+      "id": "cnt_1796032306489_xlfb",
+      "user_id": "usr_1796032306489_cxei",
+      "company_name": "Gamma Infra Ltd",
+      "site_locations": [],
+      "contact_phone": "+91 99999 33333",
+      "created_at": "2026-11-30T09:51:46.489Z"
+    },
+    {
+      "id": "cnt_1796032306502_fpn3",
+      "user_id": "usr_1796032306502_jxww",
+      "company_name": "Delta Builders Corp",
+      "site_locations": [],
+      "contact_phone": "+91 99999 44444",
+      "created_at": "2026-11-30T09:51:46.502Z"
+    },
+    {
+      "id": "cnt_1796032582766_w1ac",
+      "user_id": "usr_1796032582766_syud",
+      "company_name": "Gamma Infra Ltd",
+      "site_locations": [],
+      "contact_phone": "+91 99999 33333",
+      "created_at": "2026-11-30T09:56:22.766Z"
+    },
+    {
+      "id": "cnt_1796032582774_5ieh",
+      "user_id": "usr_1796032582774_unao",
+      "company_name": "Delta Builders Corp",
+      "site_locations": [],
+      "contact_phone": "+91 99999 44444",
+      "created_at": "2026-11-30T09:56:22.774Z"
+    },
+    {
+      "id": "cnt_1796035440754_o7py",
+      "user_id": "usr_1796035440754_gpgs",
+      "company_name": "vjhghjg",
+      "site_locations": [],
+      "contact_phone": "hgjgkjh",
+      "created_at": "2026-11-30T10:44:00.754Z"
+    }
+  ],
+  "worksites": [
+    {
+      "id": "site_001",
+      "contractor_id": "cnt_sharma_001",
+      "name": "Metro Line Pillar Project - Sector 4",
+      "location": "Guindy - Airport Corridor, Chennai",
+      "join_code": "METRO4",
+      "is_active": true,
+      "daily_wage_paise": 80000,
+      "standard_hours": 8,
+      "overtime_rate_multiplier": 1,
+      "payment_frequency": "monthly",
+      "total_workers_count": 32,
+      "created_at": "2026-11-01T08:00:00Z"
+    },
+    {
+      "id": "site_002",
+      "contractor_id": "cnt_sharma_001",
+      "name": "Velachery Residential Towers - Block C",
+      "location": "Velachery Bypass Road, Chennai",
+      "join_code": "VELA02",
+      "is_active": true,
+      "daily_wage_paise": 75000,
+      "standard_hours": 8,
+      "overtime_rate_multiplier": 1,
+      "payment_frequency": "weekly",
+      "total_workers_count": 14,
+      "created_at": "2026-11-05T08:00:00Z"
+    },
+    {
+      "id": "site_1796031644986_fcq9",
+      "contractor_id": "cnt_1796031644953_09y2",
+      "name": "Gamma Solar Park",
+      "location": "Coimbatore Phase 1",
+      "join_code": "D7LMGN",
+      "is_active": true,
+      "daily_wage_paise": 90000,
+      "standard_hours": 8,
+      "overtime_rate_multiplier": 1,
+      "payment_frequency": "monthly",
+      "total_workers_count": 1,
+      "created_at": "2026-11-30T09:40:44.986Z"
+    },
+    {
+      "id": "site_1796031813809_3jsr",
+      "contractor_id": "cnt_1796031813761_xvzn",
+      "name": "Gamma Solar Park",
+      "location": "Coimbatore Phase 1",
+      "join_code": "SFJYF3",
+      "is_active": true,
+      "daily_wage_paise": 90000,
+      "standard_hours": 8,
+      "overtime_rate_multiplier": 1,
+      "payment_frequency": "monthly",
+      "total_workers_count": 1,
+      "created_at": "2026-11-30T09:43:33.809Z"
+    },
+    {
+      "id": "site_1796032306532_4m9g",
+      "contractor_id": "cnt_1796032306489_xlfb",
+      "name": "Gamma Solar Park",
+      "location": "Coimbatore Phase 1",
+      "join_code": "MW5EQE",
+      "is_active": true,
+      "daily_wage_paise": 90000,
+      "standard_hours": 8,
+      "overtime_rate_multiplier": 1,
+      "payment_frequency": "monthly",
+      "total_workers_count": 1,
+      "created_at": "2026-11-30T09:51:46.532Z"
+    },
+    {
+      "id": "site_1796032582793_fc0p",
+      "contractor_id": "cnt_1796032582766_w1ac",
+      "name": "Gamma Solar Park",
+      "location": "Coimbatore Phase 1",
+      "join_code": "REPDGF",
+      "is_active": true,
+      "daily_wage_paise": 90000,
+      "standard_hours": 8,
+      "overtime_rate_multiplier": 1,
+      "payment_frequency": "monthly",
+      "total_workers_count": 1,
+      "created_at": "2026-11-30T09:56:22.793Z"
+    }
+  ],
+  "joining_requests": [
+    {
+      "id": "req_1796032582829_z0ja",
+      "worksite_id": "site_1796032582793_fc0p",
+      "worksite_name": "Gamma Solar Park",
+      "contractor_id": "cnt_1796032582766_w1ac",
+      "worker_id": "wkr_1796032582735_0dtd",
+      "worker_name": "Alpha Worker",
+      "worker_phone": "+91 99999 11111",
+      "occupation": "Electrician",
+      "method": "code",
+      "status": "approved",
+      "created_at": "2026-11-30T09:56:22.829Z",
+      "updated_at": "2026-11-30T09:56:22.840Z"
+    },
+    {
+      "id": "req_1796032306586_1g8q",
+      "worksite_id": "site_1796032306532_4m9g",
+      "worksite_name": "Gamma Solar Park",
+      "contractor_id": "cnt_1796032306489_xlfb",
+      "worker_id": "wkr_1796032306443_rw6r",
+      "worker_name": "Alpha Worker",
+      "worker_phone": "+91 99999 11111",
+      "occupation": "Electrician",
+      "method": "code",
+      "status": "approved",
+      "created_at": "2026-11-30T09:51:46.586Z",
+      "updated_at": "2026-11-30T09:51:46.609Z"
+    },
+    {
+      "id": "req_1796031813866_aosc",
+      "worksite_id": "site_1796031813809_3jsr",
+      "worksite_name": "Gamma Solar Park",
+      "contractor_id": "cnt_1796031813761_xvzn",
+      "worker_id": "wkr_1796031813696_ffyb",
+      "worker_name": "Alpha Worker",
+      "worker_phone": "+91 99999 11111",
+      "occupation": "Electrician",
+      "method": "code",
+      "status": "approved",
+      "created_at": "2026-11-30T09:43:33.866Z",
+      "updated_at": "2026-11-30T09:43:33.887Z"
+    },
+    {
+      "id": "req_1796031645038_l64j",
+      "worksite_id": "site_1796031644986_fcq9",
+      "worksite_name": "Gamma Solar Park",
+      "contractor_id": "cnt_1796031644953_09y2",
+      "worker_id": "wkr_1796031644917_1hxs",
+      "worker_name": "Alpha Worker",
+      "worker_phone": "+91 99999 11111",
+      "occupation": "Electrician",
+      "method": "code",
+      "status": "approved",
+      "created_at": "2026-11-30T09:40:45.038Z",
+      "updated_at": "2026-11-30T09:40:45.058Z"
+    },
+    {
+      "id": "req_001",
+      "worksite_id": "site_001",
+      "worksite_name": "Metro Line Pillar Project - Sector 4",
+      "contractor_id": "cnt_sharma_001",
+      "worker_id": "wkr_ravi_001",
+      "worker_name": "Ravi Kumar",
+      "worker_phone": "+91 98765 43210",
+      "occupation": "Mason & Construction Worker",
+      "method": "qr",
+      "status": "approved",
+      "created_at": "2026-11-02T09:15:00Z",
+      "updated_at": "2026-11-02T09:20:00Z"
+    },
+    {
+      "id": "req_002",
+      "worksite_id": "site_001",
+      "worksite_name": "Metro Line Pillar Project - Sector 4",
+      "contractor_id": "cnt_sharma_001",
+      "worker_id": "wkr_murugan_002",
+      "worker_name": "Murugan Selvam",
+      "worker_phone": "+91 94441 55667",
+      "occupation": "Assistant Mason / Helper",
+      "method": "code",
+      "status": "pending",
+      "created_at": "2026-11-26T07:30:00Z"
+    },
+    {
+      "id": "req_003",
+      "worksite_id": "site_002",
+      "worksite_name": "Velachery Residential Towers - Block C",
+      "contractor_id": "cnt_sharma_001",
+      "worker_id": "wkr_prakash_003",
+      "worker_name": "Prakash Chandra",
+      "worker_phone": "+91 98402 11223",
+      "occupation": "Steel Bender & Barbender",
+      "method": "voice",
+      "status": "pending",
+      "created_at": "2026-11-26T08:10:00Z"
+    }
+  ],
+  "agreements": [
+    {
+      "id": "agr_001",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "wage_type": "daily",
+      "wage_amount_paise": 80000,
+      "standard_hours": 8,
+      "overtime_rate_multiplier": 1,
+      "payment_frequency": "monthly",
+      "start_date": "2026-11-10",
+      "status": "mutually_confirmed",
+      "terms": "Daily ₹800, 8 hours standard work, mid-month advance allowed, monthly salary settlement.",
+      "worker_confirmed": true,
+      "contractor_confirmed": true,
+      "version": 1,
+      "created_at": "2026-11-10T09:00:00Z",
+      "updated_at": "2026-11-10T09:00:00Z"
+    },
+    {
+      "id": "agr_1796031645058_na8u",
+      "worksite_id": "site_1796031644986_fcq9",
+      "worker_id": "wkr_1796031644917_1hxs",
+      "contractor_id": "cnt_1796031644953_09y2",
+      "wage_type": "daily",
+      "wage_amount_paise": 90000,
+      "standard_hours": 8,
+      "overtime_rate_multiplier": 1,
+      "payment_frequency": "monthly",
+      "start_date": "2026-11-30",
+      "status": "mutually_confirmed",
+      "terms": "Daily ₹900, 8 hours standard workday at Gamma Solar Park.",
+      "worker_confirmed": true,
+      "contractor_confirmed": true,
+      "version": 1,
+      "created_at": "2026-11-30T09:40:45.058Z",
+      "updated_at": "2026-11-30T09:40:45.058Z"
+    },
+    {
+      "id": "agr_1796031813887_kl2m",
+      "worksite_id": "site_1796031813809_3jsr",
+      "worker_id": "wkr_1796031813696_ffyb",
+      "contractor_id": "cnt_1796031813761_xvzn",
+      "wage_type": "daily",
+      "wage_amount_paise": 90000,
+      "standard_hours": 8,
+      "overtime_rate_multiplier": 1,
+      "payment_frequency": "monthly",
+      "start_date": "2026-11-30",
+      "status": "mutually_confirmed",
+      "terms": "Daily ₹900, 8 hours standard workday at Gamma Solar Park.",
+      "worker_confirmed": true,
+      "contractor_confirmed": true,
+      "version": 1,
+      "created_at": "2026-11-30T09:43:33.887Z",
+      "updated_at": "2026-11-30T09:43:33.887Z"
+    },
+    {
+      "id": "agr_1796032306609_4g6m",
+      "worksite_id": "site_1796032306532_4m9g",
+      "worker_id": "wkr_1796032306443_rw6r",
+      "contractor_id": "cnt_1796032306489_xlfb",
+      "wage_type": "daily",
+      "wage_amount_paise": 90000,
+      "standard_hours": 8,
+      "overtime_rate_multiplier": 1,
+      "payment_frequency": "monthly",
+      "start_date": "2026-11-30",
+      "status": "mutually_confirmed",
+      "terms": "Daily ₹900, 8 hours standard workday at Gamma Solar Park.",
+      "worker_confirmed": true,
+      "contractor_confirmed": true,
+      "version": 1,
+      "created_at": "2026-11-30T09:51:46.609Z",
+      "updated_at": "2026-11-30T09:51:46.609Z"
+    },
+    {
+      "id": "agr_1796032582840_zx1u",
+      "worksite_id": "site_1796032582793_fc0p",
+      "worker_id": "wkr_1796032582735_0dtd",
+      "contractor_id": "cnt_1796032582766_w1ac",
+      "wage_type": "daily",
+      "wage_amount_paise": 90000,
+      "standard_hours": 8,
+      "overtime_rate_multiplier": 1,
+      "payment_frequency": "monthly",
+      "start_date": "2026-11-30",
+      "status": "mutually_confirmed",
+      "terms": "Daily ₹900, 8 hours standard workday at Gamma Solar Park.",
+      "worker_confirmed": true,
+      "contractor_confirmed": true,
+      "version": 1,
+      "created_at": "2026-11-30T09:56:22.840Z",
+      "updated_at": "2026-11-30T09:56:22.840Z"
+    }
+  ],
+  "agreement_versions": [
+    {
+      "id": "ver_01",
+      "agreement_id": "agr_001",
+      "version": 1,
+      "wage_amount_paise": 80000,
+      "standard_hours": 8,
+      "overtime_rate_multiplier": 1,
+      "terms": "Daily ₹800, 8 hours standard work, mid-month advance allowed, monthly salary settlement.",
+      "status": "mutually_confirmed",
+      "amended_by": "worker",
+      "reason": "Initial oral agreement voice-locked and confirmed by contractor.",
+      "timestamp": "2026-11-10T09:00:00Z"
+    }
+  ],
+  "attendance": [
+    {
+      "id": "att_w_01",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-11",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "worker",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "id": "att_w_02",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-12",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "worker",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "id": "att_w_03",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-13",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "worker",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "id": "att_w_04",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-14",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "worker",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "id": "att_w_05",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-15",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "worker",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "id": "att_w_06",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-16",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "worker",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "id": "att_w_07",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-17",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "worker",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "id": "att_w_08",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-18",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "worker",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "id": "att_w_09",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-19",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "worker",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "id": "att_w_10",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-20",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "worker",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "id": "att_w_11",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-21",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "worker",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "id": "att_w_12",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-22",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "worker",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "id": "att_w_13",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-23",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "worker",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "id": "att_w_14",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-24",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "worker",
+      "confirmation_status": "disputed",
+      "notes": "Worked on 3rd floor plastering"
+    },
+    {
+      "id": "att_w_15",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-25",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "worker",
+      "confirmation_status": "disputed",
+      "notes": "Worked on electrical conduit prep"
+    },
+    {
+      "id": "att_c_01",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-11",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "contractor",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "id": "att_c_02",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-12",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "contractor",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "id": "att_c_03",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-13",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "contractor",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "id": "att_c_04",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-14",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "contractor",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "id": "att_c_05",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-15",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "contractor",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "id": "att_c_06",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-16",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "contractor",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "id": "att_c_07",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-17",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "contractor",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "id": "att_c_08",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-18",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "contractor",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "id": "att_c_09",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-19",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "contractor",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "id": "att_c_10",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-20",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "contractor",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "id": "att_c_11",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-21",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "contractor",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "id": "att_c_12",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-22",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "contractor",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "id": "att_c_13",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-23",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "contractor",
+      "confirmation_status": "confirmed"
+    },
+    {
+      "worker_id": "wkr_1796031644917_1hxs",
+      "date": "2026-11-28",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "worker",
+      "confirmation_status": "self_reported",
+      "notes": "Independent Electrical Wiring",
+      "id": "att_1796031645007_9lsj4"
+    },
+    {
+      "worker_id": "wkr_1796031813696_ffyb",
+      "date": "2026-11-28",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "worker",
+      "confirmation_status": "self_reported",
+      "notes": "Independent Electrical Wiring",
+      "id": "att_1796031813836_0l931"
+    },
+    {
+      "worker_id": "wkr_1796032306443_rw6r",
+      "date": "2026-11-28",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "worker",
+      "confirmation_status": "self_reported",
+      "notes": "Independent Electrical Wiring",
+      "id": "att_1796032306554_5b8ts"
+    },
+    {
+      "worker_id": "wkr_1796032582735_0dtd",
+      "date": "2026-11-28",
+      "status": "full",
+      "hours_worked": 8,
+      "reporter_role": "worker",
+      "confirmation_status": "self_reported",
+      "notes": "Independent Electrical Wiring",
+      "id": "att_1796032582806_z9k0a"
+    }
+  ],
+  "overtime": [],
+  "advances": [
+    {
+      "id": "adv_01",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-15",
+      "amount_paise": 500000,
+      "reporter_role": "worker",
+      "confirmation_status": "confirmed",
+      "notes": "Mid-month cash advance for family medical expenses"
+    },
+    {
+      "id": "adv_02",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "date": "2026-11-15",
+      "amount_paise": 500000,
+      "reporter_role": "contractor",
+      "confirmation_status": "confirmed",
+      "notes": "Cash paid at site"
+    },
+    {
+      "worker_id": "wkr_1796031644917_1hxs",
+      "date": "2026-11-28",
+      "amount_paise": 30000,
+      "reporter_role": "worker",
+      "confirmation_status": "self_reported",
+      "notes": "Tools purchase advance",
+      "id": "adv_1796031645016_1o309"
+    },
+    {
+      "worker_id": "wkr_1796031813696_ffyb",
+      "date": "2026-11-28",
+      "amount_paise": 30000,
+      "reporter_role": "worker",
+      "confirmation_status": "self_reported",
+      "notes": "Tools purchase advance",
+      "id": "adv_1796031813846_8xs9s"
+    },
+    {
+      "worker_id": "wkr_1796032306443_rw6r",
+      "date": "2026-11-28",
+      "amount_paise": 30000,
+      "reporter_role": "worker",
+      "confirmation_status": "self_reported",
+      "notes": "Tools purchase advance",
+      "id": "adv_1796032306563_5kma2"
+    },
+    {
+      "worker_id": "wkr_1796032582735_0dtd",
+      "date": "2026-11-28",
+      "amount_paise": 30000,
+      "reporter_role": "worker",
+      "confirmation_status": "self_reported",
+      "notes": "Tools purchase advance",
+      "id": "adv_1796032582816_zhqm6"
+    }
+  ],
+  "payments": [],
+  "discrepancies": [
+    {
+      "id": "disc_001",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "type": "missing_attendance",
+      "description": "Discrepancy of 2 working days (Nov 24 & Nov 25). Worker reports 15 days; Contractor records 13 days.",
+      "worker_value": "15 Days (₹12,000 Gross - ₹5,000 Advance = ₹7,000 Pending)",
+      "contractor_value": "13 Days (₹10,400 Gross - ₹5,000 Advance = ₹5,400 Pending)",
+      "difference_paise": 160000,
+      "conflicting_dates": [
+        "2026-11-24",
+        "2026-11-25"
+      ],
+      "status": "detected",
+      "detected_at": "2026-11-26T10:00:00Z"
+    }
+  ],
+  "reconciliation_sessions": [
+    {
+      "id": "rec_001",
+      "discrepancy_id": "disc_001",
+      "worker_id": "wkr_ravi_001",
+      "contractor_id": "cnt_sharma_001",
+      "status": "active",
+      "proposed_days": 15,
+      "proposed_settlement_paise": 700000,
+      "worker_notes": "Naan 24th and 25th cement mixing and plastering senjen. Site supervisor Kumar patharu.",
+      "contractor_notes": "हाजिरी रजिस्टर में 24 और 25 तारीख को नाम छूटा हुआ है। सुपरवाइजर से तस्दीक करनी है।",
+      "created_at": "2026-11-26T11:00:00Z",
+      "updated_at": "2026-11-26T11:00:00Z"
+    }
+  ],
+  "supporting_documents": [
+    {
+      "id": "doc_01",
+      "worker_id": "wkr_ravi_001",
+      "title": "Advance Cash Voucher Photo",
+      "doc_type": "receipt",
+      "content_or_url": "Signed slip for ₹5,000 dated 15-Nov-2026",
+      "is_verified_proof": false,
+      "timestamp": "2026-11-15T18:30:00Z"
+    },
+    {
+      "id": "doc_02",
+      "worker_id": "wkr_ravi_001",
+      "title": "Worksite photo Nov 24",
+      "doc_type": "site_photo",
+      "content_or_url": "Photo of plastering work done at Sector 4 Pillar 12",
+      "is_verified_proof": false,
+      "timestamp": "2026-11-24T17:45:00Z"
+    }
+  ],
+  "audit_events": [
+    {
+      "id": "aud_01",
+      "user_id": "usr_ravi_001",
+      "action": "VOICE_AGREEMENT_LOCKED",
+      "entity_type": "agreement",
+      "entity_id": "agr_001",
+      "details": {
+        "daily_wage": 800,
+        "spoken_language": "ta"
+      },
+      "timestamp": "2026-11-10T09:00:00Z"
+    }
+  ]
+}

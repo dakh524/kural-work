@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  kural-work:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kural-work-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - APP_MODE=standalone
+      - DATABASE_PATH=/app/data/kural-work-db.json
+    volumes:
+      - kural_data:/app/data
+
+volumes:
+  kural_data:
+    driver: local
