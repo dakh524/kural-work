@@ -218,15 +218,20 @@ export default function HomePage() {
   const handleScrollTo = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
     e.preventDefault();
     const elem = document.querySelector(targetId);
-    if (elem) {
-      // 72px sticky header offset + 12px breathing room
-      const headerOffset = 84;
-      const elementPosition = elem.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-      window.scrollTo({
-        top: offsetPosition,
+    if (!elem) return;
+
+    const scrollContainer = elem.closest('main');
+    if (scrollContainer && scrollContainer.scrollHeight > scrollContainer.clientHeight) {
+      const targetScrollTop =
+        scrollContainer.scrollTop +
+        (elem.getBoundingClientRect().top - scrollContainer.getBoundingClientRect().top) -
+        12;
+      scrollContainer.scrollTo({
+        top: Math.max(0, targetScrollTop),
         behavior: 'smooth',
       });
+    } else {
+      elem.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 

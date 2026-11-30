@@ -550,7 +550,7 @@ export function AppLayout({ children, onResetDemo }: AppLayoutProps) {
             MAIN CONTENT AREA
             --------------------------------------------------------------------- */}
         <main
-          className="flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden bg-[#F8FAF8] flex flex-col print:overflow-visible print:h-auto print:bg-white"
+          className="flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden scroll-smooth bg-[#F8FAF8] flex flex-col print:overflow-visible print:h-auto print:bg-white"
         >
           <div id="main-content" className="w-full flex flex-col flex-1 min-h-min print:block">
             {children}
